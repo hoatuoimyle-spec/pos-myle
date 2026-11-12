@@ -483,7 +483,18 @@
             </div>
             <div id="tmn_canhBaoTrung" class="text-danger small fw-bold mt-1" style="display:none;"></div>
           </div>
-<div class="mb-3"><label class="fw-bold">Tên sản phẩm <span class="text-danger">*</span></label><input id="tmn_ten" class="form-control client-input" required autocomplete="off"></div><div class="row g-2"><div class="col-4"><label class="fw-bold">SL <span class="text-danger">*</span></label><input id="tmn_sl" type="number" class="form-control client-input text-center" required min="0.01" step="0.01" value="1" inputmode="decimal"></div><div class="col-4"><label class="fw-bold">Giá vốn <span class="text-danger">*</span></label><input id="tmn_von" type="number" class="form-control client-input" required min="0" step="1"></div><div class="col-4"><label class="fw-bold">Giá bán <span class="text-danger">*</span></label><input id="tmn_ban" type="number" class="form-control client-input" required min="0" step="1"></div></div></div><div class="modal-footer"><button type="button" class="btn secondary-btn touch-btn" data-bs-dismiss="modal">HỦY BỎ</button><button type="submit" class="btn warning-btn touch-btn" id="btnLuuMaNhanh">LƯU KHO & BÁN</button></div></form></div></div></div>
+<div class="mb-3"><label class="fw-bold">Tên sản phẩm <span class="text-danger">*</span></label><input id="tmn_ten" class="form-control client-input" required autocomplete="off" placeholder="VD: Mì Hảo Hảo Tôm Chua Cay"></div>
+<div class="row g-2 mb-3"><div class="col-4"><label class="fw-bold">SL gốc <span class="text-danger">*</span></label><input id="tmn_sl" type="number" class="form-control client-input text-center" required min="0.01" step="0.01" value="1" inputmode="decimal"></div><div class="col-4"><label class="fw-bold">Giá vốn <span class="text-danger">*</span></label><input id="tmn_von" type="number" class="form-control client-input" required min="0" step="1"></div><div class="col-4"><label class="fw-bold">Giá lẻ (1 ĐV) <span class="text-danger">*</span></label><input id="tmn_ban" type="number" class="form-control client-input" required min="0" step="1"></div></div>
+
+<div class="p-2 rounded" style="background:rgba(255,255,255,0.5); border:1px dashed rgba(79,124,255,0.5);">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <label class="fw-bold small text-primary m-0"><i class="bi bi-layers-half"></i> ĐƠN VỊ QUY ĐỔI (Lốc / Thùng...)</label>
+    <button type="button" class="btn btn-sm btn-outline-primary fw-bold py-0 px-2" onclick="POS_themDongQuyDoi()"><i class="bi bi-plus-lg"></i> Thêm mức</button>
+  </div>
+  <div id="tmn_quyDoiList" class="d-flex flex-column gap-2"></div>
+  <div class="text-muted mt-1" style="font-size:11px;">VD: Tên ĐV: <b>Lốc 5</b> | Hệ số: <b>5</b> | Giá bán: <b>23000</b></div>
+</div>
+</div><div class="modal-footer"><button type="button" class="btn secondary-btn touch-btn" data-bs-dismiss="modal">HỦY BỎ</button><button type="submit" class="btn warning-btn touch-btn" id="btnLuuMaNhanh">LƯU KHO & BÁN</button></div></form></div></div></div>
 
 <!-- MODAL HÀNG TỰ DO -->
 <div class="modal fade" id="modalSanPhamMo" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header myle-modal-head cobalt"><h5 class="modal-title fw-bold"><i class="bi bi-box-seam"></i> THÊM HÀNG TỰ DO</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><form id="formSanPhamMo" onsubmit="POS_themSanPhamMo(event)"><div class="modal-body"><div class="mb-3"><label class="fw-bold">Tên mặt hàng / Dịch vụ</label><input id="spm_ten" class="form-control form-control-lg client-input" required></div><div class="row g-2"><div class="col-6"><label class="fw-bold">Đơn giá (VNĐ)</label><input id="spm_gia" type="number" class="form-control form-control-lg client-input" required min="0" step="1" inputmode="numeric"></div><div class="col-6"><label class="fw-bold">Số lượng</label><input id="spm_sl" type="number" class="form-control form-control-lg client-input text-center" required min="0.01" step="0.01" value="1" inputmode="decimal"></div></div></div><div class="modal-footer"><button type="button" class="btn secondary-btn touch-btn" data-bs-dismiss="modal">HỦY</button><button type="submit" class="btn primary-btn fw-bold touch-btn">THÊM VÀO GIỎ</button></div></form></div></div></div>
@@ -678,6 +689,8 @@ async function POS_xuLyMaVach(val) {
       document.getElementById('tmn_sl').value = '1'; 
       document.getElementById('tmn_von').value = ''; 
       document.getElementById('tmn_ban').value = ''; 
+      const qdList = document.getElementById('tmn_quyDoiList');
+      if (qdList) qdList.innerHTML = '';
       
       POS_kiemTraTrungMaNhanh();
       
@@ -712,6 +725,20 @@ function POS_kiemTraTrungMaNhanh() {
   }
 }
 
+function POS_themDongQuyDoi(ten = '', heSo = '', gia = '') {
+  const container = document.getElementById('tmn_quyDoiList');
+  if (!container) return;
+  const row = document.createElement('div');
+  row.className = 'd-flex gap-1 align-items-center qd-row';
+  row.innerHTML = `
+    <input type="text" class="form-control form-control-sm client-input qd-ten" placeholder="Tên ĐV (Lốc 5)" value="${POS_esc(ten)}" style="flex:1.3" required>
+    <input type="number" class="form-control form-control-sm client-input text-center qd-heso" placeholder="SL quy đổi" value="${heSo}" min="2" step="1" style="flex:0.9" required>
+    <input type="number" class="form-control form-control-sm client-input text-end qd-gia" placeholder="Giá bán" value="${gia}" min="0" step="1" style="flex:1.1" required>
+    <button type="button" class="btn btn-sm btn-outline-danger px-2" onclick="this.parentElement.remove()"><i class="bi bi-x"></i></button>
+  `;
+  container.appendChild(row);
+}
+
 async function POS_xuLyTaoMaNhanh(e) {
   e.preventDefault();
   var maVachMoi = document.getElementById('tmn_ma').value.trim();
@@ -727,15 +754,40 @@ async function POS_xuLyTaoMaNhanh(e) {
   var giaVonNum = POS_num(document.getElementById('tmn_von').value), giaBanNum = POS_num(document.getElementById('tmn_ban').value);
   if (giaVonNum <= 0) { if (!confirm('Giá vốn = 0 sẽ khiến báo cáo lợi nhuận bị SAI.\nTiếp tục?')) return; } 
   else if (giaVonNum >= giaBanNum) { if (!confirm('⚠️ Giá vốn đang lớn hơn hoặc bằng giá bán — sẽ bán LỖ.\nTiếp tục?')) return; } 
+
+  // Thu thập danh sách đơn vị quy đổi
+  var dsQuyDoi = [{ tenDonVi: 'Cơ bản', heSoQuyDoi: 1, giaBan: giaBanNum }];
+  document.querySelectorAll('#tmn_quyDoiList .qd-row').forEach(row => {
+    var tenDV = row.querySelector('.qd-ten').value.trim();
+    var heSo = POS_num(row.querySelector('.qd-heso').value);
+    var giaBanQD = POS_num(row.querySelector('.qd-gia').value);
+    if (tenDV && heSo > 1 && giaBanQD >= 0) {
+      dsQuyDoi.push({ tenDonVi: tenDV, heSoQuyDoi: heSo, giaBan: giaBanQD });
+    }
+  });
   
   var btn = document.getElementById('btnLuuMaNhanh'); btn.disabled = true; btn.innerHTML = 'ĐANG LƯU...'; 
-  var payload = { action: 'luuPhieuNhapKho', token: SESSION_TOKEN, maVach: maVachMoi, tenSP: document.getElementById('tmn_ten').value.trim(), soLuong: document.getElementById('tmn_sl').value, giaVon: giaVonNum, giaBan: giaBanNum, ncc: 'Tạo Nhanh Tại Quầy POS' }; 
+  var payload = { 
+    action: 'luuPhieuNhapKho', 
+    token: SESSION_TOKEN, 
+    maVach: maVachMoi, 
+    tenSP: document.getElementById('tmn_ten').value.trim(), 
+    soLuong: document.getElementById('tmn_sl').value, 
+    giaVon: giaVonNum, 
+    giaBan: giaBanNum, 
+    donViQuyDoi: dsQuyDoi,
+    ncc: 'Tạo Nhanh Tại Quầy POS' 
+  }; 
   try { 
     const res = await POS_fetchJson(API_URL, { method: 'POST', body: JSON.stringify(payload) }); 
-    var spMoi = { maSP: payload.maVach, tenSP: payload.tenSP, giaVon: giaVonNum, giaBan: giaBanNum, tonKho: POS_num(payload.soLuong), donViQuyDoi: [{tenDonVi:'Cơ bản', heSoQuyDoi:1, giaBan:giaBanNum}] }; 
-    POS_products.push(spMoi); POS_addProduct(spMoi); 
+    var spMoi = { maSP: payload.maVach, tenSP: payload.tenSP, giaVon: giaVonNum, giaBan: giaBanNum, tonKho: POS_num(payload.soLuong), donViQuyDoi: dsQuyDoi }; 
+    POS_products.push(spMoi); 
+    await localDb.saveProducts(POS_products);
+    POS_addProduct(spMoi); 
     if(typeof bootstrap !== 'undefined') bootstrap.Modal.getInstance(document.getElementById('modalTaoMaNhanh')).hide(); 
-    e.target.reset(); POS_focus(); 
+    e.target.reset(); 
+    document.getElementById('tmn_quyDoiList').innerHTML = '';
+    POS_focus(); 
   } catch(err) { alert('Lỗi tạo mã: ' + err.message); } 
   finally { btn.disabled = false; btn.innerHTML = 'LƯU KHO & BÁN'; } 
 }
@@ -974,12 +1026,21 @@ window.addEventListener('load', async () => {
   if (maVachEl) {
     maVachEl.addEventListener('input', e => POS_renderSuggestions(e.target.value));
     maVachEl.addEventListener('focus', e => { if (e.target.value.trim()) POS_renderSuggestions(e.target.value.trim()); });
-    maVachEl.addEventListener('keydown', e => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        const val = e.target.value.trim();
+    maVachEl.addEventListener('keydown', function(e) {
+      // Bắt cả phím Enter (13) và Tab (9) từ máy quét
+      if (e.key === 'Enter' || e.key === 'Tab' || e.keyCode === 13 || e.keyCode === 9) {
+        e.preventDefault(); // Chặn trình duyệt nhảy focus sang ô Khách hàng
         POS_hideSuggestions();
-        if (val) POS_xuLyMaVach(val);
+        let maVach = this.value.trim();
+        if (maVach !== '') {
+          POS_xuLyMaVach(maVach);
+          this.value = '';
+        }
+        // Chỉ ép focus lại ô quét nếu không bật modal tạo mã mới
+        const modalTaoMa = document.getElementById('modalTaoMaNhanh');
+        if (!modalTaoMa || !modalTaoMa.classList.contains('show')) {
+          this.focus();
+        }
       }
     });
   }
