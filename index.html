@@ -684,6 +684,10 @@ async function POS_xuLyMaVach(val) {
     if (POS_isPriceCheckMode) {
       alert('Mã [' + v + '] chưa có trong dữ liệu!');
     } else {
+      if (POS_isCamOn && !POS_camTarget) { 
+        try { await POS_toggleCamera(); } catch(e) {} 
+      }
+      
       document.getElementById('tmn_ma').value = v; 
       document.getElementById('tmn_ten').value = ''; 
       document.getElementById('tmn_sl').value = '1'; 
