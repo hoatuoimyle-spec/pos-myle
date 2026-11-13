@@ -1028,26 +1028,58 @@ window.addEventListener('load', async () => {
   // Input listeners — tách khỏi inline HTML
   const maVachEl = document.getElementById('maVachInput');
   if (maVachEl) {
-    maVachEl.addEventListener('input', e => POS_renderSuggestions(e.target.value));
-    maVachEl.addEventListener('focus', e => { if (e.target.value.trim()) POS_renderSuggestions(e.target.value.trim()); });
-    maVachEl.addEventListener('keydown', function(e) {
-      // Bắt cả phím Enter (13) và Tab (9) từ máy quét
-      if (e.key === 'Enter' || e.key === 'Tab' || e.keyCode === 13 || e.keyCode === 9) {
-        e.preventDefault(); // Chặn trình duyệt nhảy focus sang ô Khách hàng
-        POS_hideSuggestions();
-        let maVach = this.value.trim();
-        if (maVach !== '') {
-          POS_xuLyMaVach(maVach);
-          this.value = '';
-        }
-        // Chỉ ép focus lại ô quét nếu không bật modal tạo mã mới
-        const modalTaoMa = document.getElementById('modalTaoMaNhanh');
-        if (!modalTaoMa || !modalTaoMa.classList.contains('show')) {
-          this.focus();
-        }
+    let lastCharTime = 0;
+    let isFastScan = false;
+    let scanTimer = null;
+    let lastProcessedVal = '';
+    let lastProcessedAt = 0;
+
+    function POS_trySubmitScan() {
+      clearTimeout(scanTimer);
+      const val = maVachEl.value.trim();
+      if (!val) return;
+      const now = Date.now();
+      // Chặn xử lý trùng nếu vừa submit đúng mã này trong 500ms gần nhất
+      if (val === lastProcessedVal && (now - lastProcessedAt) < 500) { maVachEl.value = ''; return; }
+      lastProcessedVal = val; lastProcessedAt = now; isFastScan = false;
+      POS_hideSuggestions();
+      maVachEl.value = '';
+      POS_xuLyMaVach(val);
+    }
+
+    maVachEl.addEventListener('input', e => {
+      const now = performance.now();
+      const delta = now - lastCharTime;
+      lastCharTime = now;
+    // Máy quét mã vạch gõ cực nhanh (<40ms/ký tự). Người gõ tay thường >80-150ms/ký tự.
+      if (delta < 40) isFastScan = true; else if (delta > 150) isFastScan = false;
+
+      POS_renderSuggestions(e.target.value);
+      clearTimeout(scanTimer);
+    // Chỉ tự động xử lý khi phát hiện ĐANG quét (gõ nhanh) — không ảnh hưởng gõ tay tìm tên
+      if (isFastScan && e.target.value.trim().length >= 6) {
+        scanTimer = setTimeout(POS_trySubmitScan, 100);
       }
     });
-  }
+
+  maVachEl.addEventListener('focus', e => {
+    isFastScan = false; lastCharTime = 0;
+    if (e.target.value.trim()) POS_renderSuggestions(e.target.value.trim());
+  });
+
+  maVachEl.addEventListener('keydown', function(e) {
+    // Vẫn bắt Enter/Tab nếu máy có gửi — xử lý ngay, khỏi chờ debounce 100ms
+    if (e.key === 'Enter' || e.key === 'Tab' || e.keyCode === 13 || e.keyCode === 9) {
+      e.preventDefault();
+      e.stopPropagation();
+      POS_trySubmitScan();
+      setTimeout(() => {
+        const modalTaoMa = document.getElementById('modalTaoMaNhanh');
+        if (!modalTaoMa || !modalTaoMa.classList.contains('show')) maVachEl.focus();
+      }, 0);
+    }
+  });
+}
   const pinEl = document.getElementById('pinCode');
   if (pinEl) pinEl.addEventListener('keydown', e => { if (e.key === 'Enter') POS_unlockSystem(); });
   
