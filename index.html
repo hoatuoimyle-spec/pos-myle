@@ -121,9 +121,34 @@
     .cash-box{background:rgba(255, 255, 255, 0.4) !important;border:1px solid rgba(255,255,255,0.6) !important;border-radius:12px !important}
     .cash-input{border:2px solid var(--myle-lime)!important;border-radius:12px!important; background:#fff!important;}
     .modal-footer{border-top:1px solid rgba(0,0,0,0.05) !important;}
-    .secondary-btn{ border: 1px solid rgba(0,0,0,0.1) !important; background: rgba(255,255,255,0.7) !important; color: var(--myle-ink) !important; font-weight:900 !important;border-radius:10px !important;}
-    .warning-btn{ background: var(--myle-orange) !important; border: none !important; color:#fff !important;font-weight:900 !important;border-radius:10px !important;}
+    .secondary-btn{ border: 1px solid rgba(0,0,0,0.1) !important; background: rgba(255,255,255,0.7) !important; color: var(--myle-ink) !important; font-weight:900 !important;border-radius:10px!important;}
+    .warning-btn{ background: var(--myle-orange) !important; border: none !important; color:#fff !important;font-weight:900 !important;border-radius:10px!important;}
     .empty-state{padding:58px 20px !important;color:var(--myle-muted)} .empty-icon{font-size:34px;color:rgba(30, 41, 59, 0.2);margin-bottom:8px}
+
+    .variant-card {
+      background: rgba(255,255,255,0.75);
+      border: 1px solid rgba(79, 124, 255, 0.25);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .variant-card:hover { background: #fff; border-color: var(--myle-cobalt); }
+    .variant-card:active { transform: scale(0.98); }
+
+    .variant-filter-bar {
+      background: rgba(255,255,255,0.55);
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      padding: 8px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
 
     @supports not (backdrop-filter: blur(1px)) { .pos-card, .tool-btn, .modal-content, .scan-input { background: rgba(240, 244, 255, 0.98) !important; } }
 
@@ -164,13 +189,11 @@
       .sticky-checkout-bar .mini-total .value { color: var(--myle-ink); font-weight: 950; font-size: 1.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block;}
       .sticky-checkout-bar .btn { min-height: 48px; padding: 0 14px; font-weight: 900; }
 
-      /* Touch target 44px minimum */
       .cart-table .qty-input,
       .cart-table .price-input { height: 44px; font-size: 16px; }
       .cart-table .btn-outline-secondary,
       .cart-table .btn-outline-danger { min-width: 44px; min-height: 44px; }
       
-      /* Sticky footer modal */
       .modal-footer {
         position: sticky; bottom: 0; z-index: 10;
         background: rgba(255,255,255,0.95);
@@ -396,6 +419,31 @@
   </div>
 </main>
 
+<!-- MODAL CHỌN MÀU / BIẾN THỂ KHI QUÉT MÃ GỐC -->
+<div class="modal fade" id="modalChonBienThe" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header myle-modal-head cobalt py-3">
+        <div>
+          <h6 class="modal-title fw-bold mb-0" id="cbt_title"><i class="bi bi-palette2"></i> CHỌN BIẾN THỂ MÀU</h6>
+          <div class="small text-muted fw-bold mt-1" id="cbt_summary">Đang tải...</div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="variant-filter-bar">
+        <button type="button" class="btn btn-sm btn-outline-primary fw-bold touch-btn" id="btnLocConHang" onclick="POS_toggleOnlyInStock()">
+          <i class="bi bi-funnel"></i> Chỉ hiện màu còn hàng
+        </button>
+        <span class="small text-muted fw-bold" id="cbt_countLabel">0 màu</span>
+      </div>
+      <div class="modal-body p-3" id="cbt_body" style="max-height:55vh;overflow-y:auto;"></div>
+      <div class="modal-footer py-2">
+        <button type="button" class="btn secondary-btn touch-btn w-100" data-bs-dismiss="modal">ĐÓNG</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL CHỌN ĐƠN VỊ TÍNH -->
 <div class="modal fade" id="modalChonDonVi" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered modal-sm">
@@ -483,7 +531,7 @@
             </div>
             <div id="tmn_canhBaoTrung" class="text-danger small fw-bold mt-1" style="display:none;"></div>
           </div>
-<div class="mb-3"><label class="fw-bold">Tên sản phẩm <span class="text-danger">*</span></label><input id="tmn_ten" class="form-control client-input" required autocomplete="off" placeholder="VD: Mì Hảo Hảo Tôm Chua Cay"></div>
+<div class="mb-3"><label class="fw-bold">Tên sản phẩm <span class="text-danger">*</span></label><input id="tmn_ten" class="form-control client-input" required autocomplete="off" placeholder="VD: Mì Hảo Hảo Tôm Chua Cay (Hộp Đỏ)"></div>
 <div class="row g-2 mb-3"><div class="col-4"><label class="fw-bold">SL gốc <span class="text-danger">*</span></label><input id="tmn_sl" type="number" class="form-control client-input text-center" required min="0.01" step="0.01" value="1" inputmode="decimal"></div><div class="col-4"><label class="fw-bold">Giá vốn <span class="text-danger">*</span></label><input id="tmn_von" type="number" class="form-control client-input" required min="0" step="1"></div><div class="col-4"><label class="fw-bold">Giá lẻ (1 ĐV) <span class="text-danger">*</span></label><input id="tmn_ban" type="number" class="form-control client-input" required min="0" step="1"></div></div>
 
 <div class="p-2 rounded" style="background:rgba(255,255,255,0.5); border:1px dashed rgba(79,124,255,0.5);">
@@ -516,6 +564,9 @@ var POS_tamTinh = 0, POS_giamGia = 0, POS_tongTienThanhToan = 0;
 var POS_audioCtx = null, POS_currentOrderId = null;
 var POS_debtData = []; 
 var POS_camTarget = null;
+var POS_variantCandidates = [];
+var POS_currentBaseCode = '';
+var POS_onlyInStock = false;
 var _qrLibPromise = null;
 
 function POS_newOrderId(){ return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('MYLE-' + Date.now() + '-' + Math.random().toString(16).slice(2)); }
@@ -535,7 +586,7 @@ function POS_beep() {
 function POS_clickSound() {
   try { if(!POS_audioCtx) POS_audioCtx = new(window.AudioContext || window.webkitAudioContext)(); if(POS_audioCtx.state === 'suspended') POS_audioCtx.resume(); var osc = POS_audioCtx.createOscillator(), gain = POS_audioCtx.createGain(); osc.type = 'triangle'; osc.frequency.setValueAtTime(400, POS_audioCtx.currentTime); gain.gain.setValueAtTime(0.05, POS_audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, POS_audioCtx.currentTime + 0.05); osc.connect(gain); gain.connect(POS_audioCtx.destination); osc.start(); osc.stop(POS_audioCtx.currentTime + 0.05); } catch(e){}
 }
-document.addEventListener('pointerdown', (e) => { if (e.target.closest('button, .btn, .product-option, .cart-tab, .touch-btn')) { POS_clickSound(); POS_vibrate(15); } });
+document.addEventListener('pointerdown', (e) => { if (e.target.closest('button, .btn, .product-option, .cart-tab, .touch-btn, .variant-card')) { POS_clickSound(); POS_vibrate(15); } });
 
 // ============================================================
 // 2. BẢO MẬT ZERO-TRUST & MẠNG LƯỚI
@@ -645,8 +696,142 @@ function POS_addCart() { POS_carts.push([]); POS_switchCart(POS_carts.length - 1
 function POS_removeCart(index, event) { event.stopPropagation(); if (POS_carts[index].length > 0 && !confirm('Xác nhận xóa giỏ hàng này?')) return; POS_carts.splice(index, 1); if (POS_carts.length === 0) POS_carts.push([]); if (index < POS_activeCartIndex) POS_activeCartIndex--; else if (index === POS_activeCartIndex) POS_activeCartIndex = Math.min(POS_activeCartIndex, POS_carts.length - 1); POS_switchCart(POS_activeCartIndex); }
 
 // ============================================================
-// 7. NGHIỆP VỤ QUÉT MÃ & GIỎ HÀNG (MULTI-UOM) & TẠO MÃ
+// 7. NGHIỆP VỤ QUÉT MÃ, BIẾN THỂ MÀU & GIỎ HÀNG & TẠO MÃ
 // ============================================================
+function POS_findVariantsByBaseCode(baseCode) {
+  const prefixDash = String(baseCode || '').trim().toLowerCase() + '-';
+  const prefixUnder = String(baseCode || '').trim().toLowerCase() + '_';
+  if (prefixDash.length < 2) return [];
+  return (POS_products || []).filter(p => {
+    const code = String(p.maSP || '').trim().toLowerCase();
+    return code.startsWith(prefixDash) || code.startsWith(prefixUnder);
+  });
+}
+
+function POS_extractVariantLabel(product, baseCode) {
+  const code = String(product.maSP || '');
+  const lowerBase = String(baseCode || '').toLowerCase();
+  const lowerCode = code.toLowerCase();
+  let suffix = '';
+  if (lowerCode.startsWith(lowerBase + '-') || lowerCode.startsWith(lowerBase + '_')) {
+    suffix = code.slice(baseCode.length + 1).toUpperCase();
+  }
+  const mapMau = {
+    'DO': 'Đỏ', 'VANG': 'Vàng', 'XANH': 'Xanh', 'XANHDUONG': 'Xanh dương',
+    'XANHLA': 'Xanh lá', 'TRANG': 'Trắng', 'DEN': 'Đen', 'HONG': 'Hồng',
+    'TIM': 'Tím', 'CAM': 'Cam', 'BAC': 'Bạc', 'NAU': 'Nâu'
+  };
+  const tenMau = mapMau[suffix] || suffix || 'Biến thể';
+  return { tenMau, suffix };
+}
+
+function POS_updateFilterButtonUI() {
+  const btn = document.getElementById('btnLocConHang');
+  if (!btn) return;
+  if (POS_onlyInStock) {
+    btn.className = 'btn btn-sm btn-primary fw-bold touch-btn';
+    btn.innerHTML = '<i class="bi bi-check2-circle"></i> Đang lọc: Còn hàng';
+  } else {
+    btn.className = 'btn btn-sm btn-outline-primary fw-bold touch-btn';
+    btn.innerHTML = '<i class="bi bi-funnel"></i> Chỉ hiện màu còn hàng';
+  }
+}
+
+function POS_renderVariantCards() {
+  const bodyEl = document.getElementById('cbt_body');
+  const countEl = document.getElementById('cbt_countLabel');
+  if (!bodyEl) return;
+
+  const listToShow = POS_onlyInStock
+    ? POS_variantCandidates.filter(v => POS_num(v.tonKho) > 0)
+    : POS_variantCandidates;
+
+  if (countEl) {
+    countEl.textContent = `${listToShow.length}/${POS_variantCandidates.length} màu`;
+  }
+
+  if (listToShow.length === 0) {
+    bodyEl.innerHTML = `
+      <div class="text-center py-4 text-muted">
+        <i class="bi bi-box-seam fs-3 d-block mb-2"></i>
+        <div class="fw-bold">Không có màu nào còn hàng</div>
+        <button type="button" class="btn btn-sm btn-link fw-bold mt-1" onclick="POS_onlyInStock=false; POS_updateFilterButtonUI(); POS_renderVariantCards();">Hiện tất cả màu</button>
+      </div>`;
+    return;
+  }
+
+  bodyEl.innerHTML = listToShow.map(v => {
+    const originalIdx = POS_variantCandidates.indexOf(v);
+    const info = POS_extractVariantLabel(v, POS_currentBaseCode);
+    const ton = POS_num(v.tonKho);
+    const tonBadgeClass = ton <= 0 ? 'bg-danger text-white' : (ton <= 5 ? 'bg-warning text-dark' : 'bg-success-subtle text-success border border-success');
+    const tonText = ton <= 0 ? 'Hết hàng (0)' : `Còn: ${ton}`;
+    return `
+      <div class="variant-card mb-2" onclick="POS_selectVariant(${originalIdx})">
+        <div class="me-2">
+          <div class="fw-bold text-dark">
+            <span class="badge bg-primary me-1">${POS_esc(info.tenMau)}</span>
+            ${POS_esc(v.tenSP)}
+          </div>
+          <div class="small text-muted mt-1">Mã: ${POS_esc(v.maSP)}</div>
+        </div>
+        <div class="text-end text-nowrap">
+          <div class="fw-bold fs-6" style="color:var(--myle-cobalt)">${POS_money(v.giaBan)} đ</div>
+          <span class="badge ${tonBadgeClass} mt-1">${tonText}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function POS_toggleOnlyInStock() {
+  POS_onlyInStock = !POS_onlyInStock;
+  POS_updateFilterButtonUI();
+  POS_renderVariantCards();
+}
+
+async function POS_showVariantModal(baseCode, variants) {
+  if (POS_isCamOn && !POS_camTarget) {
+    try { await POS_toggleCamera(); } catch(e) {}
+  }
+
+  POS_currentBaseCode = baseCode;
+  POS_variantCandidates = variants;
+  POS_onlyInStock = false;
+  POS_updateFilterButtonUI();
+
+  const inStockCount = variants.filter(item => POS_num(item.tonKho) > 0).length;
+  const totalStock = variants.reduce((sum, item) => sum + POS_num(item.tonKho), 0);
+  const titleEl = document.getElementById('cbt_title');
+  const sumEl = document.getElementById('cbt_summary');
+
+  const firstName = String(variants[0]?.tenSP || '').replace(/\s*\([^)]*\)\s*$/, '');
+  if (titleEl) titleEl.innerHTML = `<i class="bi bi-palette2"></i> ${POS_esc(firstName || 'CHỌN MÀU SẢN PHẨM')}`;
+  if (sumEl) {
+    sumEl.innerHTML = `Còn <b>${inStockCount}/${variants.length} màu có hàng</b> · Tổng tồn: <span class="text-danger">${POS_num(totalStock)}</span> · Mã gốc: <code>${POS_esc(baseCode)}</code>` +
+      (POS_isPriceCheckMode ? ' · <span class="text-warning">Chế độ Tra giá</span>' : '');
+  }
+
+  POS_renderVariantCards();
+
+  if (typeof bootstrap !== 'undefined') {
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalChonBienThe')).show();
+  }
+}
+
+function POS_selectVariant(idx) {
+  const chosen = POS_variantCandidates[idx];
+  if (!chosen) return;
+  if (typeof bootstrap !== 'undefined') {
+    bootstrap.Modal.getInstance(document.getElementById('modalChonBienThe'))?.hide();
+  }
+  if (POS_isPriceCheckMode) {
+    POS_showPriceModal(chosen);
+  } else {
+    POS_addProduct(chosen);
+  }
+}
+
 function POS_renderSuggestions(query) { var box = document.getElementById('productSuggestions'); var originalQ = String(query || '').trim(); var q = originalQ.toLowerCase(); if(q.length === 0){ POS_hideSuggestions(); return; } var matches = POS_products.filter(p => String(p.tenSP || '').toLowerCase().includes(q) || String(p.maSP || '').toLowerCase().includes(q)).slice(0, 30); if(matches.length === 0){ box.innerHTML = `<div class="p-3 text-center"><div class="text-muted mb-2 small fw-bold">Chưa có mã: <span class="text-danger">${POS_esc(originalQ)}</span></div><button type="button" class="btn warning-btn btn-sm w-100 fw-bold shadow-sm touch-btn" onclick="POS_xuLyMaVach('${POS_esc(originalQ).replace(/'/g, "\\'")}')"><i class="bi bi-plus-circle"></i> TẠO MẶT HÀNG MỚI</button></div>`; box.style.display = 'block'; return; } box.innerHTML = matches.map((p,i) => `<div class="product-option" onclick="POS_chonGoiY(${i}, event)"><div><div class="name">${POS_esc(p.tenSP)}</div><div class="meta">Mã: ${POS_esc(p.maSP)} • Tồn: ${POS_num(p.tonKho)}</div></div><div class="price">${POS_money(p.giaBan)} đ</div></div>`).join(''); box.style.display = 'block'; }
 function POS_hideSuggestions() { var box = document.getElementById('productSuggestions'); if(box){ box.style.display = 'none'; box.innerHTML = ''; } }
 function POS_chonGoiY(index, event) { event.preventDefault(); POS_hideSuggestions(); var q = document.getElementById('maVachInput').value.trim().toLowerCase(); var matches = POS_products.filter(p => String(p.tenSP || '').toLowerCase().includes(q) || String(p.maSP || '').toLowerCase().includes(q)); if(matches[index]) { if (POS_isPriceCheckMode) POS_showPriceModal(matches[index]); else POS_addProduct(matches[index]); } document.getElementById('maVachInput').value = ''; if(!POS_isPriceCheckMode) POS_focus(); }
@@ -676,32 +861,42 @@ async function POS_xuLyMaVach(val) {
   POS_hideSuggestions(); 
   let found = await localDb.getByBarcode(v); 
   if(!found) found = POS_products.find(p => String(p.tenSP || '').trim().toLowerCase() === v.toLowerCase() || String(p.maSP || '') === v) || null; 
-  if(found){ 
-    if (POS_isPriceCheckMode) POS_showPriceModal(found); else POS_addProduct(found); 
-  } else { 
-    if(!POS_scanLocked) POS_beep();
-    
-    if (POS_isPriceCheckMode) {
-      alert('Mã [' + v + '] chưa có trong dữ liệu!');
+
+  if (found) {
+    if (POS_isPriceCheckMode) POS_showPriceModal(found); else POS_addProduct(found);
+  } else {
+    const variants = POS_findVariantsByBaseCode(v);
+    if (variants.length === 1) {
+      if (POS_isPriceCheckMode) POS_showPriceModal(variants[0]); else POS_addProduct(variants[0]);
+    } else if (variants.length > 1) {
+      if (!POS_scanLocked) POS_beep();
+      await POS_showVariantModal(v, variants);
     } else {
-      if (POS_isCamOn && !POS_camTarget) { 
-        try { await POS_toggleCamera(); } catch(e) {} 
+      if(!POS_scanLocked) POS_beep();
+      
+      if (POS_isPriceCheckMode) {
+        alert('Mã [' + v + '] chưa có trong dữ liệu!');
+      } else {
+        if (POS_isCamOn && !POS_camTarget) { 
+          try { await POS_toggleCamera(); } catch(e) {} 
+        }
+        
+        document.getElementById('tmn_ma').value = v; 
+        document.getElementById('tmn_ten').value = ''; 
+        document.getElementById('tmn_sl').value = '1'; 
+        document.getElementById('tmn_von').value = ''; 
+        document.getElementById('tmn_ban').value = ''; 
+        const qdList = document.getElementById('tmn_quyDoiList');
+        if (qdList) qdList.innerHTML = '';
+        
+        POS_kiemTraTrungMaNhanh();
+        
+        if(typeof bootstrap !== 'undefined') bootstrap.Modal.getOrCreateInstance(document.getElementById('modalTaoMaNhanh')).show();
+        setTimeout(() => { document.getElementById('tmn_ten').focus(); }, 400);
       }
-      
-      document.getElementById('tmn_ma').value = v; 
-      document.getElementById('tmn_ten').value = ''; 
-      document.getElementById('tmn_sl').value = '1'; 
-      document.getElementById('tmn_von').value = ''; 
-      document.getElementById('tmn_ban').value = ''; 
-      const qdList = document.getElementById('tmn_quyDoiList');
-      if (qdList) qdList.innerHTML = '';
-      
-      POS_kiemTraTrungMaNhanh();
-      
-      if(typeof bootstrap !== 'undefined') bootstrap.Modal.getOrCreateInstance(document.getElementById('modalTaoMaNhanh')).show();
-      setTimeout(() => { document.getElementById('tmn_ten').focus(); }, 400);
     }
-  } 
+  }
+
   document.getElementById('maVachInput').value = ''; 
   if (found) { if (!POS_isPriceCheckMode) POS_focus(); } else if (POS_isPriceCheckMode) POS_focus(); 
 }
@@ -759,7 +954,6 @@ async function POS_xuLyTaoMaNhanh(e) {
   if (giaVonNum <= 0) { if (!confirm('Giá vốn = 0 sẽ khiến báo cáo lợi nhuận bị SAI.\nTiếp tục?')) return; } 
   else if (giaVonNum >= giaBanNum) { if (!confirm('⚠️ Giá vốn đang lớn hơn hoặc bằng giá bán — sẽ bán LỖ.\nTiếp tục?')) return; } 
 
-  // Thu thập danh sách đơn vị quy đổi
   var dsQuyDoi = [{ tenDonVi: 'Cơ bản', heSoQuyDoi: 1, giaBan: giaBanNum }];
   document.querySelectorAll('#tmn_quyDoiList .qd-row').forEach(row => {
     var tenDV = row.querySelector('.qd-ten').value.trim();
@@ -923,7 +1117,6 @@ async function POS_chotDonHang(coInBill) { if (typeof coInBill === 'undefined') 
 // ============================================================
 // 10. CAMERA OVERLAY & KHỞI ĐỘNG (NÂNG CẤP ĐA MỤC TIÊU)
 // ============================================================
-// Lazy-load html5-qrcode
 function POS_loadQrLib() {
   if (window.Html5Qrcode) return Promise.resolve();
   if (_qrLibPromise) return _qrLibPromise;
@@ -951,7 +1144,6 @@ async function POS_toggleCamera(targetInputId) {
     return; 
   } 
   
-  // Lazy load nếu chưa có
   if (!window.Html5Qrcode) {
     if(btn) { btn.disabled = true; btn.innerHTML='<span class="spinner-border spinner-border-sm"></span>'; }
     try {
@@ -1025,7 +1217,6 @@ window.addEventListener('load', async () => {
   window.addEventListener('online', POS_updateNetworkStatus); window.addEventListener('offline', POS_updateNetworkStatus);
   localDb.getOfflineOrders().then(o => { if(o.length) { POS_checkOfflineOrders(); if ('serviceWorker' in navigator && 'SyncManager' in window) navigator.serviceWorker.ready.then(reg => reg.sync.register('sync-orders')).catch(POS_dongBoDonHangOffline_Fallback); else POS_dongBoDonHangOffline_Fallback(); } }).catch(console.error);
   
-  // Input listeners — tách khỏi inline HTML
   const maVachEl = document.getElementById('maVachInput');
   if (maVachEl) {
     let lastCharTime = 0;
@@ -1039,7 +1230,6 @@ window.addEventListener('load', async () => {
       const val = maVachEl.value.trim();
       if (!val) return;
       const now = Date.now();
-      // Chặn xử lý trùng nếu vừa submit đúng mã này trong 500ms gần nhất
       if (val === lastProcessedVal && (now - lastProcessedAt) < 500) { maVachEl.value = ''; return; }
       lastProcessedVal = val; lastProcessedAt = now; isFastScan = false;
       POS_hideSuggestions();
@@ -1051,35 +1241,35 @@ window.addEventListener('load', async () => {
       const now = performance.now();
       const delta = now - lastCharTime;
       lastCharTime = now;
-    // Máy quét mã vạch gõ cực nhanh (<40ms/ký tự). Người gõ tay thường >80-150ms/ký tự.
       if (delta < 40) isFastScan = true; else if (delta > 150) isFastScan = false;
 
       POS_renderSuggestions(e.target.value);
       clearTimeout(scanTimer);
-    // Chỉ tự động xử lý khi phát hiện ĐANG quét (gõ nhanh) — không ảnh hưởng gõ tay tìm tên
       if (isFastScan && e.target.value.trim().length >= 6) {
         scanTimer = setTimeout(POS_trySubmitScan, 100);
       }
     });
 
-  maVachEl.addEventListener('focus', e => {
-    isFastScan = false; lastCharTime = 0;
-    if (e.target.value.trim()) POS_renderSuggestions(e.target.value.trim());
-  });
+    maVachEl.addEventListener('focus', e => {
+      isFastScan = false; lastCharTime = 0;
+      if (e.target.value.trim()) POS_renderSuggestions(e.target.value.trim());
+    });
 
-  maVachEl.addEventListener('keydown', function(e) {
-    // Vẫn bắt Enter/Tab nếu máy có gửi — xử lý ngay, khỏi chờ debounce 100ms
-    if (e.key === 'Enter' || e.key === 'Tab' || e.keyCode === 13 || e.keyCode === 9) {
-      e.preventDefault();
-      e.stopPropagation();
-      POS_trySubmitScan();
-      setTimeout(() => {
-        const modalTaoMa = document.getElementById('modalTaoMaNhanh');
-        if (!modalTaoMa || !modalTaoMa.classList.contains('show')) maVachEl.focus();
-      }, 0);
-    }
-  });
-}
+    maVachEl.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === 'Tab' || e.keyCode === 13 || e.keyCode === 9) {
+        e.preventDefault();
+        e.stopPropagation();
+        POS_trySubmitScan();
+        setTimeout(() => {
+          const modalTaoMa = document.getElementById('modalTaoMaNhanh');
+          const modalBienThe = document.getElementById('modalChonBienThe');
+          if ((!modalTaoMa || !modalTaoMa.classList.contains('show')) && (!modalBienThe || !modalBienThe.classList.contains('show'))) {
+            maVachEl.focus();
+          }
+        }, 0);
+      }
+    });
+  }
   const pinEl = document.getElementById('pinCode');
   if (pinEl) pinEl.addEventListener('keydown', e => { if (e.key === 'Enter') POS_unlockSystem(); });
   
@@ -1105,7 +1295,6 @@ window.addEventListener('load', async () => {
   
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js', { scope: './' }).then(reg => reg.update()).catch(err => console.error('SW Error:', err));
   
-  // VisualViewport keyboard handling
   if (window.visualViewport) {
     const vv = window.visualViewport;
     vv.addEventListener('resize', () => {
@@ -1123,7 +1312,7 @@ window.addEventListener('load', async () => {
 
 (function() {
   let modalOpenState = false;
-  const modalIds = ['modalThanhToan', 'modalSanPhamMo', 'modalTaoMaNhanh', 'modalTraGia', 'modalDichVuTien', 'modalChonDonVi'];
+  const modalIds = ['modalThanhToan', 'modalSanPhamMo', 'modalTaoMaNhanh', 'modalTraGia', 'modalDichVuTien', 'modalChonDonVi', 'modalChonBienThe'];
   modalIds.forEach(id => { const el = document.getElementById(id); if (!el) return; el.addEventListener('shown.bs.modal', () => { if (!modalOpenState) { history.pushState({ myleModal: true }, ''); modalOpenState = true; } }); el.addEventListener('hidden.bs.modal', () => { if (modalOpenState) { modalOpenState = false; if (history.state && history.state.myleModal) history.back(); } }); });
   window.addEventListener('popstate', () => { if (modalOpenState) { modalIds.forEach(id => { const el = document.getElementById(id); if (el && el.classList.contains('show')) bootstrap.Modal.getInstance(el)?.hide(); }); } else { if(!document.getElementById('view-debt').classList.contains('view-hidden')) { POS_switchView('pos'); } } });
 })();
@@ -1132,3 +1321,4 @@ document.addEventListener('focusin', (e) => { if (e.target.matches('input, texta
 </script>
 </body>
 </html>
+```[cite: 8]
