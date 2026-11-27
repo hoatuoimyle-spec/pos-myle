@@ -148,6 +148,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     @supports not (backdrop-filter: blur(1px)) { .pos-card, .tool-btn, .modal-content, .scan-input { background: rgba(240, 244, 255, 0.98) !important; } }
@@ -290,7 +291,7 @@
             <div id="productSuggestions" role="listbox"></div>
           </div>
 
-          <!-- TRA GIÁ: đặt ngay dưới scan vì dùng nhiều -->
+          <!-- TRA GIÁ -->
           <button type="button" class="btn tool-btn touch-btn w-100 mt-2" id="btnTraGia" onclick="POS_togglePriceCheck()">
             <i class="bi bi-search"></i> TRA GIÁ SẢN PHẨM
           </button>
@@ -431,9 +432,14 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="variant-filter-bar">
-        <button type="button" class="btn btn-sm btn-outline-primary fw-bold touch-btn" id="btnLocConHang" onclick="POS_toggleOnlyInStock()">
-          <i class="bi bi-funnel"></i> Chỉ hiện màu còn hàng
-        </button>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <button type="button" class="btn btn-sm btn-outline-primary fw-bold touch-btn" id="btnLocConHang" onclick="POS_toggleOnlyInStock()">
+            <i class="bi bi-funnel"></i> Chỉ hiện màu còn hàng
+          </button>
+          <button type="button" class="btn btn-sm warning-btn fw-bold touch-btn" id="btnThemBienTheMoi" onclick="POS_themBienTheTuModal()">
+            <i class="bi bi-plus-circle"></i> Thêm màu mới
+          </button>
+        </div>
         <span class="small text-muted fw-bold" id="cbt_countLabel">0 màu</span>
       </div>
       <div class="modal-body p-3" id="cbt_body" style="max-height:55vh;overflow-y:auto;"></div>
@@ -521,9 +527,9 @@
 </div><div class="modal-footer"><button type="button" class="btn secondary-btn touch-btn" data-bs-dismiss="modal">HỦY BỎ</button><button type="submit" class="btn primary-btn touch-btn" id="btnLuuSuaSP">CẬP NHẬT LÊN MÁY CHỦ</button></div></form></div></div></div>
 
 <!-- MODAL TẠO MÃ -->
-<div class="modal fade" id="modalTaoMaNhanh" tabindex="-1" data-bs-backdrop="static"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header myle-modal-head orange"><h5 class="modal-title fw-bold"><i class="bi bi-upc-scan"></i> TẠO MÃ SẢN PHẨM MỚI</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><form id="formTaoMaNhanh" onsubmit="POS_xuLyTaoMaNhanh(event)"><div class="modal-body"><div class="alert alert-warning py-2 mb-3 fw-bold small border-0">Mã chưa tồn tại! Phải tạo dữ liệu kho trước khi bán.</div>
+<div class="modal fade" id="modalTaoMaNhanh" tabindex="-1" data-bs-backdrop="static"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header myle-modal-head orange"><h5 class="modal-title fw-bold"><i class="bi bi-upc-scan"></i> TẠO MÃ SẢN PHẨM MỚI</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><form id="formTaoMaNhanh" onsubmit="POS_xuLyTaoMaNhanh(event)"><div class="modal-body"><div class="alert alert-warning py-2 mb-3 fw-bold small border-0" id="tmn_alertNote">Mã chưa tồn tại! Phải tạo dữ liệu kho trước khi bán.</div>
           <div class="mb-2">
-            <label class="fw-bold text-muted small">MÃ VẠCH GỐC</label>
+            <label class="fw-bold text-muted small">MÃ VẠCH GỐC / BIẾN THỂ</label>
             <div class="input-group" style="background:rgba(255,255,255,0.6); border-radius:10px; overflow:hidden; border:1px solid rgba(255,255,255,0.8);">
               <input id="tmn_ma" class="form-control fw-bold border-0 bg-transparent" placeholder="Nhập hoặc quét mã..." oninput="POS_kiemTraTrungMaNhanh()">
               <button class="btn btn-dark fw-bold px-3 border-0 touch-btn" type="button" onclick="POS_toggleCamera('tmn_ma')" style="z-index: 10;"><i class="bi bi-camera-video-fill"></i> CAM</button>
@@ -531,7 +537,7 @@
             </div>
             <div id="tmn_canhBaoTrung" class="text-danger small fw-bold mt-1" style="display:none;"></div>
           </div>
-<div class="mb-3"><label class="fw-bold">Tên sản phẩm <span class="text-danger">*</span></label><input id="tmn_ten" class="form-control client-input" required autocomplete="off" placeholder="VD: Mì Hảo Hảo Tôm Chua Cay (Hộp Đỏ)"></div>
+<div class="mb-3"><label class="fw-bold">Tên sản phẩm <span class="text-danger">*</span></label><input id="tmn_ten" class="form-control client-input" required autocomplete="off" placeholder="VD: Bút bi Thiên Long (Đỏ)"></div>
 <div class="row g-2 mb-3"><div class="col-4"><label class="fw-bold">SL gốc <span class="text-danger">*</span></label><input id="tmn_sl" type="number" class="form-control client-input text-center" required min="0.01" step="0.01" value="1" inputmode="decimal"></div><div class="col-4"><label class="fw-bold">Giá vốn <span class="text-danger">*</span></label><input id="tmn_von" type="number" class="form-control client-input" required min="0" step="1"></div><div class="col-4"><label class="fw-bold">Giá lẻ (1 ĐV) <span class="text-danger">*</span></label><input id="tmn_ban" type="number" class="form-control client-input" required min="0" step="1"></div></div>
 
 <div class="p-2 rounded" style="background:rgba(255,255,255,0.5); border:1px dashed rgba(79,124,255,0.5);">
@@ -819,6 +825,52 @@ async function POS_showVariantModal(baseCode, variants) {
   }
 }
 
+function POS_themBienTheTuModal() {
+  const sample = POS_variantCandidates[0] || {};
+  const baseCode = POS_currentBaseCode || '';
+  if (typeof bootstrap !== 'undefined') {
+    bootstrap.Modal.getInstance(document.getElementById('modalChonBienThe'))?.hide();
+  }
+
+  const sampleCode = String(sample.maSP || '');
+  const sep = (baseCode && sampleCode.toLowerCase().startsWith(baseCode.toLowerCase() + '-')) ? '-' : '_';
+  const baseName = String(sample.tenSP || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+
+  document.getElementById('tmn_ma').value = baseCode ? (baseCode + sep) : '';
+  document.getElementById('tmn_ten').value = baseName ? (baseName + ' ()') : '';
+  document.getElementById('tmn_sl').value = '1';
+  document.getElementById('tmn_von').value = sample.giaVon ? POS_num(sample.giaVon) : '';
+  document.getElementById('tmn_ban').value = sample.giaBan ? POS_num(sample.giaBan) : '';
+
+  const alertNote = document.getElementById('tmn_alertNote');
+  if (alertNote) {
+    alertNote.innerHTML = `<i class="bi bi-palette2"></i> Đang thêm biến thể màu mới cho mã gốc <b>${POS_esc(baseCode)}</b>. Hãy nhập hậu tố màu (VD: VANG, XANH) và tên màu!`;
+  }
+
+  const qdList = document.getElementById('tmn_quyDoiList');
+  if (qdList) {
+    qdList.innerHTML = '';
+    if (Array.isArray(sample.donViQuyDoi) && sample.donViQuyDoi.length > 1) {
+      sample.donViQuyDoi.slice(1).forEach(u => {
+        POS_themDongQuyDoi(u.tenDonVi, u.heSoQuyDoi, u.giaBan);
+      });
+    }
+  }
+
+  POS_kiemTraTrungMaNhanh();
+
+  if (typeof bootstrap !== 'undefined') {
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalTaoMaNhanh')).show();
+  }
+  setTimeout(() => {
+    const maInput = document.getElementById('tmn_ma');
+    if (maInput) {
+      maInput.focus();
+      maInput.setSelectionRange(maInput.value.length, maInput.value.length);
+    }
+  }, 350);
+}
+
 function POS_selectVariant(idx) {
   const chosen = POS_variantCandidates[idx];
   if (!chosen) return;
@@ -836,7 +888,7 @@ function POS_renderSuggestions(query) { var box = document.getElementById('produ
 function POS_hideSuggestions() { var box = document.getElementById('productSuggestions'); if(box){ box.style.display = 'none'; box.innerHTML = ''; } }
 function POS_chonGoiY(index, event) { event.preventDefault(); POS_hideSuggestions(); var q = document.getElementById('maVachInput').value.trim().toLowerCase(); var matches = POS_products.filter(p => String(p.tenSP || '').toLowerCase().includes(q) || String(p.maSP || '').toLowerCase().includes(q)); if(matches[index]) { if (POS_isPriceCheckMode) POS_showPriceModal(matches[index]); else POS_addProduct(matches[index]); } document.getElementById('maVachInput').value = ''; if(!POS_isPriceCheckMode) POS_focus(); }
 
-// Khách hàng suggestions (thay thế datalist)
+// Khách hàng suggestions
 function POS_renderKhachSuggestions(q) {
   const box = document.getElementById('khachSuggestions');
   const kw = String(q || '').trim().toLowerCase();
@@ -866,9 +918,7 @@ async function POS_xuLyMaVach(val) {
     if (POS_isPriceCheckMode) POS_showPriceModal(found); else POS_addProduct(found);
   } else {
     const variants = POS_findVariantsByBaseCode(v);
-    if (variants.length === 1) {
-      if (POS_isPriceCheckMode) POS_showPriceModal(variants[0]); else POS_addProduct(variants[0]);
-    } else if (variants.length > 1) {
+    if (variants.length >= 1) {
       if (!POS_scanLocked) POS_beep();
       await POS_showVariantModal(v, variants);
     } else {
@@ -881,6 +931,9 @@ async function POS_xuLyMaVach(val) {
           try { await POS_toggleCamera(); } catch(e) {} 
         }
         
+        const alertNote = document.getElementById('tmn_alertNote');
+        if (alertNote) alertNote.textContent = 'Mã chưa tồn tại! Phải tạo dữ liệu kho trước khi bán.';
+
         document.getElementById('tmn_ma').value = v; 
         document.getElementById('tmn_ten').value = ''; 
         document.getElementById('tmn_sl').value = '1'; 
@@ -1115,7 +1168,7 @@ function POS_inLaiHoaDonQuay() { if (!POS_lastReceiptPayload) { alert('Chưa có
 async function POS_chotDonHang(coInBill) { if (typeof coInBill === 'undefined') coInBill = true; if (POS_printing || POS_gioHang.length === 0) return; if (!POS_currentOrderId) POS_currentOrderId = POS_newOrderId(); var thongTinKhach_Goc = document.getElementById('sdtKhachInput').value.trim(); var pt = document.querySelector('input[name="phuongThuc"]:checked').value; var total = POS_tongTienThanhToan; var khachDua = pt === 'TIEN_MAT' ? POS_num(document.getElementById('inputKhachDua').value) : (pt === 'CHUYEN_KHOAN' ? total : 0); var tienNo = 0; if (pt === 'GHI_NO') { if (!thongTinKhach_Goc) { alert('⚠️ YÊU CẦU: Khách mua nợ, bắt buộc nhập Tên (hoặc SĐT)!'); document.getElementById('sdtKhachInput').focus(); return; } tienNo = total; khachDua = 0; } if (pt === 'TIEN_MAT' && khachDua < total) { tienNo = total - khachDua; if (!thongTinKhach_Goc) { alert('⚠️ YÊU CẦU: Khách thanh toán thiếu. Bắt buộc nhập Tên!'); document.getElementById('sdtKhachInput').focus(); return; } pt = 'TIEN_MAT_GHI_NO'; } var btnIn = document.getElementById('btnChotDon'), btnKhongIn = document.getElementById('btnChotKhongIn'); POS_printing = true; if(btnIn){btnIn.disabled=true; btnIn.innerHTML='ĐANG XỬ LÝ...';} if(btnKhongIn) btnKhongIn.disabled=true; var snapshot = JSON.parse(JSON.stringify(POS_gioHang)); var auditLog = []; for (var i = 0; i < snapshot.length; i++) { if (snapshot[i].donGiaGoc !== undefined && snapshot[i].donGia !== snapshot[i].donGiaGoc) { var lyDo = snapshot[i].lyDoSuaGia ? (' [' + snapshot[i].lyDoSuaGia + ']') : ''; auditLog.push(snapshot[i].tenSP + ' (' + POS_money(snapshot[i].donGiaGoc) + '->' + POS_money(snapshot[i].donGia) + ')' + lyDo); } } var thongTinKhach_Luu = thongTinKhach_Goc; if (auditLog.length > 0) { thongTinKhach_Luu = thongTinKhach_Luu ? thongTinKhach_Luu + ' | ' : ''; thongTinKhach_Luu += '[SỬA GIÁ: ' + auditLog.join(', ') + ']'; } function hoanTatGiaoDien(msg) { POS_carts[POS_activeCartIndex] = []; POS_gioHang = POS_carts[POS_activeCartIndex]; document.getElementById('sdtKhachInput').value = ''; document.getElementById('inputGiamGiaPT').value = 0; document.getElementById('inputGiamGiaVND').value = 0; POS_capNhatUI(); POS_renderTabs(); if(typeof bootstrap !== 'undefined') bootstrap.Modal.getInstance(document.getElementById('modalThanhToan'))?.hide(); POS_loadProducts(); POS_currentOrderId = null; POS_printing = false; if(btnIn){btnIn.disabled=false; btnIn.innerHTML='CHỐT & IN ↵';} if(btnKhongIn) btnKhongIn.disabled=false; POS_vibrate([50, 30, 50]); POS_focus(); if (msg) alert(msg); } var actionPayload = { action: 'luuDonHang', clientOrderId: POS_currentOrderId, token: SESSION_TOKEN, gioHang: snapshot, tongTien: total, sdtKhach: thongTinKhach_Luu, phuongThuc: pt, khachDua: khachDua, tienNo: tienNo }; if (!navigator.onLine) { const offId = 'OFF-' + Date.now() + '-' + Math.random().toString(36).slice(2,7); await localDb.saveOfflineOrder({ id: offId, payload: actionPayload }); if(coInBill) await POS_executePrint(POS_buildReceiptPayload(offId, snapshot, thongTinKhach_Goc, pt, khachDua, tienNo)); if('serviceWorker' in navigator && 'SyncManager' in window) { try { const reg = await navigator.serviceWorker.ready; await reg.sync.register('sync-orders'); } catch(e) {} } hoanTatGiaoDien('ĐÃ LƯU NGOẠI TUYẾN.' + (coInBill ? '' : ' (Không in bill)')); return; } try { const json = await POS_fetchJson(API_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=UTF-8' }, body:JSON.stringify(actionPayload) }); const parts = String(json.data || '').split('\n'); const maDH = parts[0].split('Mã hóa đơn: ')[1] || parts[0].trim(); if(coInBill) { const pr = await POS_executePrint(POS_buildReceiptPayload(maDH, snapshot, thongTinKhach_Goc, pt, khachDua, tienNo)); hoanTatGiaoDien(pr.mode === 'ANDROID' ? 'Đã gửi hóa đơn sang MylePrint Bridge.' : (parts.length > 1 && parts[1] ? parts[1] : '')); } else { POS_lastReceiptPayload = POS_buildReceiptPayload(maDH, snapshot, thongTinKhach_Goc, pt, khachDua, tienNo); hoanTatGiaoDien(parts.length > 1 && parts[1] ? parts[1] + '\n(Không in bill)' : 'Chốt đơn thành công (Không in bill)'); } } catch (err) { if (err.message === 'SESSION_EXPIRED') { POS_printing = false; if(btnIn){btnIn.disabled=false; btnIn.innerHTML='CHỐT & IN ↵';} if(btnKhongIn) btnKhongIn.disabled=false; bootstrap.Modal.getInstance(document.getElementById('modalThanhToan'))?.hide(); return; } if(!navigator.onLine || /Failed to fetch|NetworkError|Load failed|network/i.test(String(err.message || err))) { try { const offId = 'OFF-' + Date.now() + '-' + Math.random().toString(36).slice(2,7); await localDb.saveOfflineOrder({ id: offId, payload: actionPayload }); if(coInBill) await POS_executePrint(POS_buildReceiptPayload(offId, snapshot, thongTinKhach_Goc, pt, khachDua, tienNo)); if('serviceWorker' in navigator && 'SyncManager' in window) navigator.serviceWorker.ready.then(reg => reg.sync.register('sync-orders')).catch(()=>{}); hoanTatGiaoDien('Mạng lỗi. Đã lưu tạm offline.'); } catch(saveErr) { POS_printing = false; if(btnIn){btnIn.disabled=false; btnIn.innerHTML='CHỐT & IN ↵';} if(btnKhongIn) btnKhongIn.disabled=false; alert('Không thể lưu đơn offline: ' + saveErr.message); } } else { POS_printing = false; if(btnIn){btnIn.disabled=false; btnIn.innerHTML='CHỐT & IN ↵';} if(btnKhongIn) btnKhongIn.disabled=false; alert('Lỗi hệ thống máy chủ: ' + err.message); } } }
 
 // ============================================================
-// 10. CAMERA OVERLAY & KHỞI ĐỘNG (NÂNG CẤP ĐA MỤC TIÊU)
+// 10. CAMERA OVERLAY & KHỞI ĐỘNG
 // ============================================================
 function POS_loadQrLib() {
   if (window.Html5Qrcode) return Promise.resolve();
@@ -1321,4 +1374,3 @@ document.addEventListener('focusin', (e) => { if (e.target.matches('input, texta
 </script>
 </body>
 </html>
-```[cite: 8]
