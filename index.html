@@ -210,6 +210,16 @@
     
     /* SPA VIEW ROUTING CLASSES */
     .view-hidden { display: none !important; }
+    .db-card { background:#fff; border-radius:16px; padding:14px; height:100%; color:#1e293b; box-shadow:0 2px 10px rgba(0,0,0,.06); }
+    .db-label { font-size:12px; font-weight:700; color:#64748b; text-transform:uppercase; }
+    .db-big { font-size:clamp(20px,5.5vw,30px); font-weight:800; }
+    .db-bars { display:flex; align-items:flex-end; gap:6px; height:170px; }
+    .db-col { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; font-size:11px; }
+    .db-col i { display:block; width:100%; background:#0f4c3a; border-radius:6px 6px 0 0; min-height:2px; }
+    .db-col:last-child i { background:#f59e0b; }
+    .db-row { display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px solid #eef2f7; }
+    .db-row b { white-space:nowrap; }
+    body:not(.role-admin) .admin-only { display: none !important; }
     
     @media(max-width:991px){
       .container-fluid{padding:8px!important}.pos-header .card-body{padding:8px 12px} 
@@ -308,6 +318,9 @@
         </div>
         <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end">
           <button id="offlineBadge" class="btn btn-sm offline-badge fw-bold shadow-sm touch-btn" style="display:none" onclick="POS_syncOfflineOrders()" aria-label="Đồng bộ dữ liệu ngoại tuyến"><i class="bi bi-cloud-arrow-up-fill"></i> ĐỒNG BỘ (<span id="offlineCount">0</span>)</button>
+          <button type="button" class="btn btn-sm secondary-btn touch-btn admin-only" onclick="POS_switchView('dash')"><i class="bi bi-bar-chart-fill"></i> TỔNG QUAN</button>
+          <button type="button" class="btn btn-sm secondary-btn touch-btn" onclick="POS_moCaModal()"><i class="bi bi-cash-stack"></i> CA</button>
+          <button type="button" class="btn btn-sm secondary-btn touch-btn" onclick="POS_khoaMay()"><i class="bi bi-lock-fill"></i> <span id="roleLabel">KHÓA</span></button>
           <div id="bridgeStatus" class="bridge-status"><i class="bi bi-arrow-repeat"></i> Bridge...</div>
           <div id="networkStatus" class="bridge-status status-pc-offline" style="display:none;"><i class="bi bi-wifi-off"></i> Offline</div>
         </div>
@@ -336,7 +349,7 @@
           </button>
           
           <div class="d-flex gap-2 mt-2">
-            <button type="button" class="btn tool-btn touch-btn w-50" onclick="POS_moFormSanPhamMo()"><i class="bi bi-plus-circle"></i> HÀNG TỰ DO</button>
+            <button type="button" class="btn tool-btn touch-btn w-50 admin-only" onclick="POS_moFormSanPhamMo()"><i class="bi bi-plus-circle"></i> HÀNG TỰ DO</button>
             <button type="button" class="btn tool-btn touch-btn w-50" style="color: var(--myle-cobalt)!important;" onclick="POS_moDichVuTien()"><i class="bi bi-bank"></i> DỊCH VỤ TIỀN</button>
           </div>
           
@@ -363,7 +376,7 @@
         <div class="card-body">
           <div class="panel-head mb-2">
             <h5 class="fw-bold m-0" style="color:var(--myle-ink)">ĐƠN HÀNG</h5>
-            <button type="button" id="btnToggleItemDiscount" class="btn item-discount-toggle-btn" onclick="POS_toggleItemDiscountMode()">
+            <button type="button" id="btnToggleItemDiscount" class="btn item-discount-toggle-btn admin-only" onclick="POS_toggleItemDiscountMode()">
               <i class="bi bi-percent"></i> Giảm giá / ĐV
             </button>
           </div>
@@ -377,7 +390,7 @@
           <div class="mt-3 pt-3 border-top" style="border-top-color:rgba(255,255,255,0.6)!important">
             <div class="row g-3 align-items-stretch">
               <div class="col-md-6">
-                <div class="summary-box h-100">
+                <div class="summary-box h-100 admin-only">
                   <label class="fw-bold mb-2">Chiết khấu / Giảm giá chung (Toàn đơn)</label>
                   <div class="input-group">
                     <span class="input-group-text fw-bold" style="background:rgba(255,255,255,0.6); border-color:rgba(255,255,255,0.8)">%</span>
@@ -402,6 +415,16 @@
     </div>
   </section>
 
+  <!-- VIEW 3: TỔNG QUAN (CHỦ QUÁN) -->
+  <section class="view-hidden" id="view-dash">
+    <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+      <button class="btn secondary-btn touch-btn fw-bold" onclick="POS_switchView('pos')"><i class="bi bi-arrow-left"></i> BÁN HÀNG</button>
+      <button class="btn secondary-btn touch-btn fw-bold" onclick="POS_loadTongQuan()"><i class="bi bi-arrow-clockwise"></i> LÀM MỚI</button>
+    </div>
+    <div id="db_note" class="small fw-bold mb-2"></div>
+    <div id="db_body"></div>
+  </section>
+
   <!-- VIEW 2: MÀN HÌNH QUẢN LÝ CÔNG NỢ (DEBT VIEW - Ẩn mặc định) -->
   <section class="row justify-content-center view-hidden" id="view-debt">
     <div class="col-lg-8">
@@ -418,9 +441,9 @@
                 <form id="formCongNo" onsubmit="POS_luuCongNo(event)">
                   <div class="d-flex gap-2 mb-3">
                     <input type="radio" class="btn-check" name="cn_loai" id="cn_traNo" value="Thanh toán" checked>
-                    <label class="btn payment-method w-100 touch-btn text-success" for="cn_traNo"><i class="bi bi-box-arrow-in-right"></i> KHÁCH TRẢ NỢ</label>
+                    <label class="btn payment-method w-100 touch-btn text-success" for="cn_traNo"><i class="bi bi-box-arrow-in-right"></i> TRẢ NỢ</label>
                     <input type="radio" class="btn-check" name="cn_loai" id="cn_ghiNo" value="Phát sinh">
-                    <label class="btn payment-method w-100 touch-btn text-danger" for="cn_ghiNo"><i class="bi bi-box-arrow-right"></i> KHÁCH NỢ THÊM</label>
+                    <label class="btn payment-method w-100 touch-btn text-danger" for="cn_ghiNo"><i class="bi bi-box-arrow-right"></i> NỢ THÊM</label>
                   </div>
                   <div class="mb-3">
                      <label class="fw-bold small text-muted mb-1">Tên khách hàng</label>
@@ -429,6 +452,10 @@
                   <div class="mb-3">
                      <label class="fw-bold small text-muted mb-1">Số tiền (VNĐ)</label>
                      <input type="number" id="cn_soTien" class="form-control fw-bold text-end client-input form-control-lg" placeholder="0" min="1000" required>
+                  </div>
+                  <div class="mb-3">
+                     <label class="fw-bold small text-muted mb-1">Trả bằng</label>
+                     <select id="cn_nguonTien" class="form-select client-input"><option value="Tiền mặt">Tiền mặt</option><option value="Chuyển khoản">Chuyển khoản</option></select>
                   </div>
                   <div class="mb-4">
                      <label class="fw-bold small text-muted mb-1">Ghi chú (Tùy chọn)</label>
@@ -480,7 +507,7 @@
           <button type="button" class="btn btn-sm btn-outline-primary fw-bold touch-btn" id="btnLocConHang" onclick="POS_toggleOnlyInStock()">
             <i class="bi bi-funnel"></i> Chỉ hiện màu còn hàng
           </button>
-          <button type="button" class="btn btn-sm warning-btn fw-bold touch-btn" id="btnThemBienTheMoi" onclick="POS_themBienTheTuModal()">
+          <button type="button" class="btn btn-sm warning-btn fw-bold touch-btn admin-only" id="btnThemBienTheMoi" onclick="POS_themBienTheTuModal()">
             <i class="bi bi-plus-circle"></i> Thêm màu mới
           </button>
         </div>
@@ -557,10 +584,10 @@
 <!-- MODAL TRA CỨU GIÁ -->
 <div class="modal fade" id="modalTraGia" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header myle-modal-head cobalt"><h5 class="modal-title fw-bold"><i class="bi bi-search"></i> KẾT QUẢ TRA GIÁ</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body text-center py-4"><h3 class="fw-bold mb-3" id="tg_tenSP">Tên sản phẩm</h3>
 <div class="display-3 fw-bold mb-3" style="color:var(--myle-cobalt)" id="tg_giaBan">0 đ</div>
-<div class="text-muted fw-bold fs-6 mb-2">Giá vốn: <span id="tg_giaVon" class="text-danger">0 đ</span></div>
+<div class="text-muted fw-bold fs-6 mb-2 admin-only">Giá vốn: <span id="tg_giaVon" class="text-danger">0 đ</span></div>
 <div class="text-muted fw-bold fs-5">Tồn kho hiện tại: <span id="tg_tonKho" class="text-dark">0</span></div>
 </div>
-<div class="modal-footer justify-content-center border-top-0 pt-0"><button type="button" class="btn warning-btn touch-btn px-4 w-100 fs-5" onclick="POS_moFormSuaSanPham()"><i class="bi bi-pencil-square"></i> CHỈNH SỬA THÔNG TIN (F5)</button></div>
+<div class="modal-footer justify-content-center border-top-0 pt-0 admin-only"><button type="button" class="btn warning-btn touch-btn px-4 w-100 fs-5" onclick="POS_moFormSuaSanPham()"><i class="bi bi-pencil-square"></i> CHỈNH SỬA THÔNG TIN (F5)</button></div>
 </div></div></div>
 
 <!-- MODAL SỬA SẢN PHẨM -->
@@ -619,7 +646,76 @@ var POS_variantCandidates = [];
 var POS_currentBaseCode = '';
 var POS_onlyInStock = false;
 var _qrLibPromise = null;
+var POS_role = sessionStorage.getItem("MYLE_ROLE") || "";
+function POS_laAdmin() { return POS_role === 'ADMIN'; }
+function POS_chiChu() { if (POS_laAdmin()) return true; alert('Chỉ chủ quán được làm thao tác này.'); return false; }
+function POS_apDungVaiTro() {
+  document.body.classList.toggle('role-admin', POS_laAdmin());
+  document.getElementById('roleLabel').textContent = POS_laAdmin() ? 'CHỦ' : 'THU NGÂN';
+  if (!POS_laAdmin()) {
+    // Xóa mọi giá sửa / giảm giá còn sót trong các đơn đang giữ
+    POS_carts.forEach(c => { c.giamPT = 0; c.giamVND = 0; c.forEach(it => { it.giamGiaPT = 0; it.giamGiaVND = 0; if (it.donGiaGoc !== undefined) it.donGia = it.donGiaGoc; it.giaDaSua = false; it.lyDoSuaGia = ''; }); });
+    document.getElementById('inputGiamGiaPT').value = 0;
+    document.getElementById('inputGiamGiaVND').value = 0;
+    POS_toggleItemDiscountMode(false);
+  }
+  POS_capNhatUI(); POS_renderTabs();
+}
+function POS_khoaMay() {
+  POS_switchView('pos'); document.getElementById('db_body').innerHTML = '';
+  SESSION_TOKEN = ""; POS_role = "";
+  sessionStorage.removeItem("MYLE_SESSION_TOKEN"); sessionStorage.removeItem("MYLE_ROLE");
+  document.body.classList.remove('role-admin');
+  document.querySelectorAll('.modal.show').forEach(m => bootstrap.Modal.getInstance(m)?.hide());
+  document.getElementById('roleLabel').textContent = 'KHÓA';
+  document.getElementById('pinError').style.display = 'none';
+  document.getElementById('pinCode').value = '';
+  document.getElementById('lock-screen').style.display = 'flex';
+  document.getElementById('pinCode').focus();
+}
 
+const POS_reqIds = {};
+function POS_reqId(loai, noiDung) { const k = JSON.stringify(noiDung), c = POS_reqIds[loai]; if (c && c.k === k) return c.id; POS_reqIds[loai] = { k: k, id: POS_newOrderId() }; return POS_reqIds[loai].id; }
+function POS_reqXong(loai) { delete POS_reqIds[loai]; }
+function POS_deviceId() { let id = localStorage.getItem('MYLE_DEVICE_ID'); if (!id) { id = POS_newOrderId(); localStorage.setItem('MYLE_DEVICE_ID', id); } return id; }
+function POS_chonNo(el) { const o = document.getElementById('cn_khachHang'); o.value = el.dataset.ten; o.dataset.chon = el.dataset.ten; o.dataset.nhom = el.dataset.nhom; document.getElementById('cn_soTien').focus(); }
+
+// ===== CHỐT CA =====
+async function POS_moCaModal() {
+  let m = document.getElementById('modalCa');
+  if (!m) {
+    document.body.insertAdjacentHTML('beforeend', '<div class="modal fade" id="modalCa" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header myle-modal-head"><h5 class="modal-title fw-bold">Ca bán hàng</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body" id="ca_body"></div></div></div></div>');
+    m = document.getElementById('modalCa');
+  }
+  const body = document.getElementById('ca_body');
+  body.textContent = 'Đang tải...';
+  bootstrap.Modal.getOrCreateInstance(m).show();
+  if (!navigator.onLine) { body.textContent = 'Cần có mạng để mở hoặc chốt ca.'; return; }
+  try {
+    const res = await POS_fetchJson(API_URL + '?action=layTrangThaiCa&token=' + encodeURIComponent(SESSION_TOKEN));
+    const s = res.data && res.data.openShift;
+    const oSo = (id, nhan) => `<label class="fw-bold small mb-1">${nhan}</label><input type="number" inputmode="numeric" min="0" id="${id}" class="form-control form-control-lg client-input text-end mb-2">`;
+    const cho = Number(document.getElementById('offlineCount')?.textContent) || 0;
+    body.innerHTML = !s
+      ? oSo('ca_so', 'Tiền mặt trong ngăn lúc mở ca (đ)') + '<button type="button" class="btn primary-btn touch-btn w-100 py-2" onclick="POS_luuCa(\'moCa\', this)">MỞ CA</button>'
+      : (cho ? `<div class="alert alert-warning py-2">Còn ${cho} đơn chưa đồng bộ. Đồng bộ trước khi chốt ca.</div>` : '') +
+        `<div class="mb-2">Đầu ca: <b>${POS_money(s.tienDauCa)} đ</b><br>Thu tiền mặt: <b>+${POS_money(s.thuTM)} đ</b><br>Chi tiền mặt: <b>-${POS_money(s.chiTM)} đ</b><br>Phải có trong ngăn: <b>${POS_money(s.lyThuyetCuoiCa)} đ</b></div>` +
+        oSo('ca_so', 'Bạn đếm được (đ)') + '<button type="button" class="btn warning-btn touch-btn w-100 py-2" onclick="POS_luuCa(\'dongCa\', this)">CHỐT CA</button>';
+  } catch (e) { body.textContent = 'Lỗi: ' + e.message; }
+}
+async function POS_luuCa(action, btn) {
+  const raw = document.getElementById('ca_so').value.trim();
+  if (raw === '' || Number(raw) < 0) { alert('Nhập số tiền đếm được (nhập 0 nếu ngăn trống).'); return; }
+  const payload = action === 'moCa' ? { tienDauCa: Number(raw), nguoiTruc: POS_role } : { thucDem: Number(raw) };
+  btn.disabled = true;
+  try {
+    const res = await POS_fetchJson(API_URL, { method: 'POST', body: JSON.stringify({ action: action, token: SESSION_TOKEN, clientRequestId: POS_reqId('ca', [action, raw]), payload: payload }) });
+    POS_reqXong('ca');
+    bootstrap.Modal.getInstance(document.getElementById('modalCa'))?.hide();
+    const d = res.data || {};
+    alert(action === 'moCa' ? 'Đã mở ca.' : `Đã chốt ca.\nPhải có: ${POS_money(d.lyThuyetCuoiCa)} đ\nĐếm được: ${POS_money(d.thucDem)} đ\nChênh lệch: ${POS_money(d.chenhLech)} đ`);
+  } catch (e) { btn.disabled = false; alert('Lỗi: ' + e.message); }
+}
 function POS_newOrderId(){ return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('MYLE-' + Date.now() + '-' + Math.random().toString(16).slice(2)); }
 function POS_num(val) { var n = Number(val); return isNaN(n) ? 0 : n; }
 function POS_money(val) { return Math.round(POS_num(val)).toLocaleString('vi-VN'); }
@@ -647,6 +743,7 @@ function POS_recalcItem(item) {
 function POS_toggleItemDiscountMode(forceState) {
   if (typeof forceState === 'boolean') POS_isItemDiscountActive = forceState;
   else POS_isItemDiscountActive = !POS_isItemDiscountActive;
+  if (!POS_laAdmin()) POS_isItemDiscountActive = false;
 
   var tableEl = document.getElementById('cartTable');
   var btnEl = document.getElementById('btnToggleItemDiscount');
@@ -686,16 +783,57 @@ document.addEventListener('pointerdown', (e) => { if (e.target.closest('button, 
 // ============================================================
 // 2. BẢO MẬT ZERO-TRUST & MẠNG LƯỚI
 // ============================================================
-function POS_lockSystemExp() { SESSION_TOKEN = ""; sessionStorage.removeItem("MYLE_SESSION_TOKEN"); document.getElementById('lock-screen').style.display = 'flex'; const err = document.getElementById('pinError'); err.style.display = 'block'; err.innerText = 'Phiên đăng nhập hết hạn. Vui lòng nhập lại PIN!'; document.getElementById('pinCode').value = ''; setTimeout(() => document.getElementById('pinCode').focus(), 100); }
-async function POS_fetchJson(url, options = {}) { POS_showProgress(); try { const res = await fetch(url, { cache: 'no-store', ...options }); if(!res.ok) throw new Error(`HTTP ${res.status}`); const data = await res.json(); if(data && data.status === 'error') { const msg = data.message || ''; if (msg.includes('401') || msg.includes('hết hạn')) { POS_lockSystemExp(); throw new Error('SESSION_EXPIRED'); } throw new Error(msg || 'API error'); } return data; } finally { POS_hideProgress(); } }
-async function POS_unlockSystem() { const pin = document.getElementById('pinCode').value.trim(); const btn = document.getElementById('btnUnlock'), err = document.getElementById('pinError'); if (!pin) return; btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> ĐANG XÁC THỰC...'; err.style.display = 'none'; try { const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ action: 'xacThucPIN', pin: pin }) }); const result = await res.json(); if (result.status === 'success' && result.data && result.data.token) { SESSION_TOKEN = result.data.token; sessionStorage.setItem("MYLE_SESSION_TOKEN", SESSION_TOKEN); document.getElementById('lock-screen').style.display = 'none'; document.getElementById('pinCode').value = ''; POS_loadProducts(); } else throw new Error(result.message || 'Xác thực thất bại'); } catch (error) { err.style.display = 'block'; err.innerText = "Lỗi: " + error.message; document.getElementById('pinCode').value = ''; } finally { btn.disabled = false; btn.innerHTML = '<i class="bi bi-unlock-fill"></i> MỞ KHÓA'; } }
-function POS_checkSecurityLock() { if (SESSION_TOKEN) { document.getElementById('lock-screen').style.display = 'none'; POS_loadProducts(); } else { document.getElementById('lock-screen').style.display = 'flex'; setTimeout(() => document.getElementById('pinCode').focus(), 100); } }
+function POS_lockSystemExp() { SESSION_TOKEN = ""; sessionStorage.removeItem("MYLE_SESSION_TOKEN"); POS_role = ""; sessionStorage.removeItem("MYLE_ROLE"); document.getElementById('lock-screen').style.display = 'flex'; const err = document.getElementById('pinError'); err.style.display = 'block'; err.innerText = 'Phiên đăng nhập hết hạn. Vui lòng nhập lại PIN!'; document.getElementById('pinCode').value = ''; setTimeout(() => document.getElementById('pinCode').focus(), 100); }
+async function POS_fetchJson(url, options = {}) { POS_showProgress(); try { const res = await fetch(url, { cache: 'no-store', ...options }); if(!res.ok) throw new Error(`HTTP ${res.status}`); const data = await res.json(); if(data && data.status === 'error') { const msg = data.message || ''; if (msg.startsWith('401')) { POS_lockSystemExp(); throw new Error('SESSION_EXPIRED'); } throw new Error(msg || 'API error'); } return data; } finally { POS_hideProgress(); } }
+async function POS_unlockSystem() { const pin = document.getElementById('pinCode').value.trim(); const btn = document.getElementById('btnUnlock'), err = document.getElementById('pinError'); if (!pin) return; btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> ĐANG XÁC THỰC...'; err.style.display = 'none'; try { const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ action: 'xacThucPIN', pin: pin, deviceId: POS_deviceId() }) }); const result = await res.json(); if (result.status === 'success' && result.data && result.data.token) { SESSION_TOKEN = result.data.token; sessionStorage.setItem("MYLE_SESSION_TOKEN", SESSION_TOKEN); document.getElementById('lock-screen').style.display = 'none'; document.getElementById('pinCode').value = ''; POS_role = result.data.vaiTro; sessionStorage.setItem("MYLE_ROLE", POS_role); POS_apDungVaiTro(); POS_loadProducts().then(POS_dongBoDonHangOffline_Fallback); } else throw new Error(result.message || 'Xác thực thất bại'); } catch (error) { err.style.display = 'block'; err.innerText = "Lỗi: " + error.message; document.getElementById('pinCode').value = ''; } finally { btn.disabled = false; btn.innerHTML = '<i class="bi bi-unlock-fill"></i> MỞ KHÓA'; } }
+function POS_checkSecurityLock() { if (SESSION_TOKEN && POS_role) { POS_apDungVaiTro(); document.getElementById('lock-screen').style.display = 'none'; POS_loadProducts(); } else { document.getElementById('lock-screen').style.display = 'flex'; setTimeout(() => document.getElementById('pinCode').focus(), 100); } }
 function POS_updateNetworkStatus() { const netEl = document.getElementById('networkStatus'); if (navigator.onLine) { netEl.style.display = 'none'; POS_dongBoDonHangOffline_Fallback(); } else netEl.style.display = 'inline-flex'; }
+
+async function POS_loadTongQuan() {
+  const note = document.getElementById('db_note'), body = document.getElementById('db_body');
+  note.textContent = 'Đang tải số liệu...';
+  try {
+    const res = await POS_fetchJson(`${API_URL}?action=layTongQuanPOS&token=${encodeURIComponent(SESSION_TOKEN)}`);
+    const d = res.data;
+    if (!d || !d.bieuDo) throw new Error('Máy chủ chưa cập nhật. Hãy dán Mã.gs mới và triển khai phiên bản mới.');
+    const cho = document.getElementById('offlineCount').textContent;
+    note.textContent = `Số liệu lúc ${d.luc}` + (Number(cho) > 0 ? ` · CHƯA gồm ${cho} đơn chờ đồng bộ` : '');
+    body.innerHTML = POS_veTongQuan(d);
+  } catch (e) { note.textContent = 'Không tải được (số cũ nếu có vẫn giữ bên dưới): ' + e.message; }
+}
+function POS_veTongQuan(d) {
+  const tien = n => POS_money(Math.round(n)) + ' đ';
+  const the = (nhan, so, phu, cot) => `<div class="${cot || 'col-6 col-lg-3'}"><div class="db-card"><div class="db-label">${nhan}</div><div class="db-big">${so}</div><div class="small">${phu || ''}</div></div></div>`;
+  const dong = (trai, phai) => `<div class="db-row"><span>${trai}</span><b>${phai}</b></div>`;
+  const khoi = (tieuDe, noiDung) => `<div class="col-lg-6"><div class="db-card"><div class="db-label mb-2">${tieuDe}</div>${noiDung}</div></div>`;
+  const lech = d.doanhThu - d.homQuaCungGio;
+  const max = Math.max(1, ...d.bieuDo.map(x => x.tien));
+  return `<div class="row g-2">` +
+    the('Doanh thu hôm nay', tien(d.doanhThu), `<b style="color:${lech >= 0 ? '#15803d' : '#b91c1c'}">${lech >= 0 ? '▲' : '▼'} ${tien(Math.abs(lech))}</b> so với hôm qua cùng giờ`, 'col-12 col-lg-6') +
+    the('Lãi gộp tạm tính', tien(d.lai), d.chuaCoVon > 0 ? `Chưa tính ${tien(d.chuaCoVon)} hàng thiếu giá vốn` : 'Đã trừ giá vốn') +
+    the('Số đơn', d.soDon, 'TB ' + tien(d.soDon ? d.doanhThu / d.soDon : 0) + '/đơn') +
+    the('Tiền mặt vào − ra', tien(d.tienMatVao - d.tienMatRa), `Vào ${tien(d.tienMatVao)}<br>Ra ${tien(d.tienMatRa)}`) +
+    the('Chuyển khoản vào', tien(d.chuyenKhoanVao)) +
+    the('Nợ mới hôm nay', tien(d.noMoi), 'Khách đang nợ: ' + tien(d.tongNo)) +
+    the('Đã giảm cho khách', tien(d.giamGia)) +
+    khoi('7 ngày gần nhất (nghìn đồng)', `<div class="db-bars">${d.bieuDo.map(x => `<div class="db-col"><span>${POS_money(Math.round(x.tien / 1000))}</span><i style="height:${x.tien / max * 75}%"></i><span>${x.nhan}</span></div>`).join('')}</div><div class="mt-2">${dong('Cả ngày hôm qua', tien(d.homQuaCaNgay))}${dong('Từ đầu tháng', tien(d.thangNay))}${dong('Phí dịch vụ tiền hôm nay', tien(d.phiDichVu))}${dong('Chi phí hôm nay', tien(d.chiPhi))}</div>`) +
+    khoi('Cần nhập hàng (không đủ bán 3 ngày)', d.canNhap.map(x => dong(POS_esc(x.ten), `còn ${x.ton} · bán ${x.ban7}/tuần`)).join('') || 'Chưa có mặt hàng nào.') +
+    khoi('Bán chạy hôm nay', d.topHang.map(x => dong(`${POS_esc(x.ten)} × ${x.sl}`, tien(x.tien))).join('') || 'Chưa có đơn.') +
+    khoi('Khách nợ nhiều nhất', d.khachNo.map(x => dong(POS_esc(x.ten), tien(x.duNo))).join('') || 'Không ai nợ.') +
+    `</div>`;
+}
 
 // ============================================================
 // 3. SPA ROUTING (CHUYỂN TRANG)
 // ============================================================
 function POS_switchView(viewName) {
+  if (viewName === 'dash' && !POS_chiChu()) return;
+  document.getElementById('view-dash').classList.toggle('view-hidden', viewName !== 'dash');
+  if (viewName === 'dash') {
+    ['view-pos', 'view-debt', 'mobile-checkout-bar'].forEach(id => document.getElementById(id).classList.add('view-hidden'));
+    POS_loadTongQuan();
+    return;
+  }
   if (viewName === 'debt') {
     document.getElementById('view-pos').classList.add('view-hidden');
     document.getElementById('mobile-checkout-bar').classList.add('view-hidden');
@@ -741,7 +879,7 @@ function POS_renderDebtList(dataArray) {
   }
   let html = '';
   dataArray.forEach(item => {
-     html += `<div class="d-flex justify-content-between align-items-center mb-2 p-2 border rounded touch-btn" style="background:rgba(255,255,255,0.7); cursor:pointer;" onclick="document.getElementById('cn_khachHang').value='${POS_esc(item.ten)}'; document.getElementById('cn_soTien').focus();">
+     html += `<div class="d-flex justify-content-between align-items-center mb-2 p-2 border rounded touch-btn" style="background:rgba(255,255,255,0.7); cursor:pointer;" data-ten="${POS_esc(item.ten)}" data-nhom="${POS_esc(item.nhom)}" onclick="POS_chonNo(this)">
         <div>
            <div class="fw-bold text-dark"><i class="bi bi-person-fill"></i> ${POS_esc(item.ten)}</div>
            <div class="small text-muted">${POS_esc(item.nhom)}</div>
@@ -763,10 +901,13 @@ async function POS_luuCongNo(e) {
   if (!khachHang || soTien <= 0) return;
   btn.disabled = true; btn.innerHTML = 'ĐANG LƯU...';
 
-  const payload = { action: 'luuGiaoDichCongNo', token: SESSION_TOKEN, payload: { doiTuong: khachHang, nhom: 'Khách hàng', loaiGD: loaiGD, soTien: soTien, ghiChu: ghiChu } };
+  const oTen = document.getElementById('cn_khachHang');
+  const nhom = (oTen.dataset.chon === khachHang && oTen.dataset.nhom) || 'Khách hàng';
+  const noiDung = { doiTuong: khachHang, nhom: nhom, loaiGD: loaiGD, soTien: soTien, ghiChu: ghiChu, nguonTien: document.getElementById('cn_nguonTien').value };
+  const payload = { action: 'luuGiaoDichCongNo', token: SESSION_TOKEN, clientRequestId: POS_reqId('cn', noiDung), payload: noiDung };
   try {
     const res = await POS_fetchJson(API_URL, { method: 'POST', body: JSON.stringify(payload) });
-    alert('Thành công: ' + res.data);
+    POS_reqXong('cn'); alert('Thành công: ' + res.data);
     document.getElementById('cn_soTien').value = ''; document.getElementById('cn_ghiChu').value = '';
     POS_loadDuLieuCongNo(); 
   } catch (err) { alert('Lỗi: ' + err.message); } finally { btn.disabled = false; btn.innerHTML = 'LƯU VÀO SỔ'; }
@@ -778,17 +919,25 @@ async function POS_luuCongNo(e) {
 class ProductStore { constructor(){ this.dbName = 'MyLePOS_DB'; this.sProd = 'Products'; this.sOrder = 'OfflineOrders'; this.dbVersion=2; this.db=null; } async init(){ return new Promise((resolve,reject)=>{ const req = indexedDB.open(this.dbName, this.dbVersion); req.onupgradeneeded = e => { const db = e.target.result; if(!db.objectStoreNames.contains(this.sProd)){ const st = db.createObjectStore(this.sProd, {keyPath:'maSP'}); st.createIndex('tenSP', 'tenSP', {unique:false}); } if(!db.objectStoreNames.contains(this.sOrder)) db.createObjectStore(this.sOrder, {keyPath:'id'}); }; req.onsuccess = e => { this.db = e.target.result; resolve(true); }; req.onerror = e => reject(e.target.error); }); } async saveProducts(list){ if(!this.db)return; return new Promise((resolve,reject)=>{ const tx = this.db.transaction([this.sProd], 'readwrite'), store = tx.objectStore(this.sProd); store.clear(); (list||[]).forEach(p => { if(p && p.maSP != null) store.put(p); }); tx.oncomplete=resolve; tx.onerror = e => reject(e.target.error); }); } async getByBarcode(code){ if(!this.db)return null; return new Promise(res => { const r = this.db.transaction([this.sProd], 'readonly').objectStore(this.sProd).get(String(code)); r.onsuccess = e => res(e.target.result || null); r.onerror = () => res(null); }); } async getAllProducts(){ if(!this.db) return []; return new Promise(res => { const r = this.db.transaction([this.sProd], 'readonly').objectStore(this.sProd).getAll(); r.onsuccess = e => res(e.target.result || []); r.onerror = () => res([]); }); } async saveOfflineOrder(order) { if(!this.db)return; return new Promise(res => { const tx = this.db.transaction([this.sOrder], 'readwrite'); tx.objectStore(this.sOrder).put(order); tx.oncomplete = () => { POS_checkOfflineOrders(); res(true); }; }); } async getOfflineOrders() { if(!this.db)return []; return new Promise(res => { const r = this.db.transaction([this.sOrder], 'readonly').objectStore(this.sOrder).getAll(); r.onsuccess = e => res(e.target.result || []); r.onerror = () => res([]); }); } async deleteOfflineOrder(id) { if(!this.db)return; return new Promise(res => { const tx = this.db.transaction([this.sOrder], 'readwrite'); tx.objectStore(this.sOrder).delete(id); tx.oncomplete = () => { POS_checkOfflineOrders(); res(true); }; }); } }
 const localDb = new ProductStore();
 async function POS_checkOfflineOrders() { const pending = await localDb.getOfflineOrders(); const btn = document.getElementById('offlineBadge'); if (pending.length > 0) { document.getElementById('offlineCount').innerText = pending.length; btn.style.display = 'inline-block'; } else btn.style.display = 'none'; }
-async function POS_syncOfflineOrders() { const orders = await localDb.getOfflineOrders(); if(orders.length === 0) return; if(!confirm(`Phát hiện ${orders.length} đơn hàng lưu tạm.\nBắt đầu đẩy lên máy chủ?`)) return; let btn = document.getElementById('offlineBadge'); btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Đang đẩy...'; btn.disabled = true; let successCount = 0; for (const order of orders) { try { const json = await POS_fetchJson(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(order.payload) }); if(json.status === 'success') { await localDb.deleteOfflineOrder(order.id); successCount++; } } catch(e) { if (e.message === 'SESSION_EXPIRED') break; } } alert(`✅ Đã đồng bộ thành công ${successCount}/${orders.length} đơn hàng.`); btn.innerHTML = '<i class="bi bi-cloud-arrow-up-fill"></i> ĐỒNG BỘ (<span id="offlineCount">0</span>)'; btn.disabled = false; POS_checkOfflineOrders(); }
+async function POS_syncOfflineOrders() { const orders = await localDb.getOfflineOrders(); if(orders.length === 0) return; if(!confirm(`Phát hiện ${orders.length} đơn hàng lưu tạm.\nBắt đầu đẩy lên máy chủ?`)) return; let btn = document.getElementById('offlineBadge'); btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Đang đẩy...'; btn.disabled = true; let successCount = 0, loi = ''; for (const order of orders) { try { const json = await POS_fetchJson(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ ...order.payload, token: SESSION_TOKEN }) }); if(json.status === 'success') { await localDb.deleteOfflineOrder(order.id); successCount++; } } catch(e) { if (e.message === 'SESSION_EXPIRED') break; loi = e.message; } } alert(`Đã đồng bộ ${successCount}/${orders.length} đơn hàng.` + (loi ? `\nCòn đơn bị từ chối: ${loi}\nNhờ chủ quán đăng nhập rồi bấm ĐỒNG BỘ.` : '')); btn.innerHTML = '<i class="bi bi-cloud-arrow-up-fill"></i> ĐỒNG BỘ (<span id="offlineCount">0</span>)'; btn.disabled = false; POS_checkOfflineOrders(); }
 async function POS_loadProducts() { if (!SESSION_TOKEN) return; try { const cached = await localDb.getAllProducts(); if(cached.length) POS_products = cached; } catch(e) {} if (!navigator.onLine) return; try { const dataBank = await POS_fetchJson(API_URL + '?action=layThongTinNganHang&token=' + encodeURIComponent(SESSION_TOKEN)); if(dataBank && dataBank.stk) { POS_CONFIG.NGAN_HANG = dataBank.nganHang || POS_CONFIG.NGAN_HANG; POS_CONFIG.STK = dataBank.stk || POS_CONFIG.STK; POS_CONFIG.CHU_TAI_KHOAN = dataBank.chuTaiKhoan || POS_CONFIG.CHU_TAI_KHOAN; } const dataProd = await POS_fetchJson(API_URL + '?action=layDanhSachSanPham&token=' + encodeURIComponent(SESSION_TOKEN)); if(!Array.isArray(dataProd)) throw new Error('API sản phẩm không trả về mảng'); POS_products = dataProd; await localDb.saveProducts(POS_products); } catch (e) { if (e.message !== 'SESSION_EXPIRED') console.warn('Dùng dữ liệu offline:', e); } }
-async function POS_dongBoDonHangOffline_Fallback() { if (!navigator.onLine) return false; const pending = await localDb.getOfflineOrders(); if (!pending.length) return true; for (const order of pending) { try { const json = await POS_fetchJson(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(order.payload) }); if(json.status !== 'success') throw new Error(json.message); await localDb.deleteOfflineOrder(order.id); } catch(e) { if (e.message === 'SESSION_EXPIRED') return false; return false; } } await POS_loadProducts(); return true; }
+async function POS_dongBoDonHangOffline_Fallback() { if (!navigator.onLine || !SESSION_TOKEN) return false; const pending = await localDb.getOfflineOrders(); if (!pending.length) return true; for (const order of pending) { try { const json = await POS_fetchJson(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ ...order.payload, token: SESSION_TOKEN }) }); if(json.status !== 'success') throw new Error(json.message); await localDb.deleteOfflineOrder(order.id); } catch(e) { if (e.message === 'SESSION_EXPIRED') return false; console.warn('Đơn offline chưa gửi được:', e.message); } } await POS_loadProducts(); return true; }
 
 // ============================================================
 // 6. HỆ THỐNG GIỮ ĐƠN (TABS)
 // ============================================================
 function POS_renderTabs() { var tabs = document.getElementById('cartTabs'); if(!tabs) return; var html = ''; for (var i = 0; i < POS_carts.length; i++) { var active = (i === POS_activeCartIndex) ? 'cart-active' : 'btn-outline-secondary'; var qty = POS_carts[i].length; html += `<div class="btn-group cart-tab me-2"><button type="button" class="btn btn-sm ${active} fw-bold touch-btn" onclick="POS_switchCart(${i})">Đơn ${i + 1} <span class="badge bg-light text-dark ms-1">${qty}</span></button>`; if (POS_carts.length > 1) html += `<button type="button" class="btn btn-sm ${active} touch-btn" onclick="POS_removeCart(${i}, event)"><i class="bi bi-x-lg"></i></button>`; html += `</div>`; } if (POS_carts.length < 5) html += `<button type="button" class="btn btn-sm cart-new fw-bold touch-btn" onclick="POS_addCart()"><i class="bi bi-plus-circle"></i> Khách mới</button>`; tabs.innerHTML = html; }
 function POS_switchCart(index) {
+  // Cất tên khách + giảm giá chung của đơn đang mở, rồi lấy của đơn được chọn
+  POS_gioHang.khach = document.getElementById('sdtKhachInput').value;
+  POS_gioHang.giamPT = document.getElementById('inputGiamGiaPT').value;
+  POS_gioHang.giamVND = document.getElementById('inputGiamGiaVND').value;
   POS_activeCartIndex = index;
   POS_gioHang = POS_carts[index];
+  document.getElementById('sdtKhachInput').value = POS_gioHang.khach || '';
+  document.getElementById('inputGiamGiaPT').value = POS_gioHang.giamPT || 0;
+  document.getElementById('inputGiamGiaVND').value = POS_gioHang.giamVND || 0;
+  POS_hideKhachSuggestions();
   var hasItemDisc = POS_gioHang.some(it => POS_num(it.giamGiaVND) > 0 || POS_num(it.tienGiamDong) > 0);
   if (hasItemDisc && !POS_isItemDiscountActive) POS_toggleItemDiscountMode(true);
   POS_capNhatUI();
@@ -923,6 +1072,7 @@ async function POS_showVariantModal(baseCode, variants) {
 }
 
 function POS_themBienTheTuModal() {
+  if (!POS_chiChu()) return;
   const sample = POS_variantCandidates[0] || {};
   const baseCode = POS_currentBaseCode || '';
   if (typeof bootstrap !== 'undefined') {
@@ -981,7 +1131,7 @@ function POS_selectVariant(idx) {
   }
 }
 
-function POS_renderSuggestions(query) { var box = document.getElementById('productSuggestions'); var originalQ = String(query || '').trim(); var q = originalQ.toLowerCase(); if(q.length === 0){ POS_hideSuggestions(); return; } var matches = POS_products.filter(p => String(p.tenSP || '').toLowerCase().includes(q) || String(p.maSP || '').toLowerCase().includes(q)).slice(0, 30); if(matches.length === 0){ box.innerHTML = `<div class="p-3 text-center"><div class="text-muted mb-2 small fw-bold">Chưa có mã: <span class="text-danger">${POS_esc(originalQ)}</span></div><button type="button" class="btn warning-btn btn-sm w-100 fw-bold shadow-sm touch-btn" onclick="POS_xuLyMaVach('${POS_esc(originalQ).replace(/'/g, "\'")}')"><i class="bi bi-plus-circle"></i> TẠO MẶT HÀNG MỚI</button></div>`; box.style.display = 'block'; return; } box.innerHTML = matches.map((p,i) => `<div class="product-option" onclick="POS_chonGoiY(${i}, event)"><div><div class="name">${POS_esc(p.tenSP)}</div><div class="meta">Mã: ${POS_esc(p.maSP)} • Tồn: ${POS_num(p.tonKho)}</div></div><div class="price">${POS_money(p.giaBan)} đ</div></div>`).join(''); box.style.display = 'block'; }
+function POS_renderSuggestions(query) { var box = document.getElementById('productSuggestions'); var originalQ = String(query || '').trim(); var q = originalQ.toLowerCase(); if(q.length === 0){ POS_hideSuggestions(); return; } var matches = POS_products.filter(p => String(p.tenSP || '').toLowerCase().includes(q) || String(p.maSP || '').toLowerCase().includes(q)).slice(0, 30); if(matches.length === 0){ box.innerHTML = `<div class="p-3 text-center"><div class="text-muted mb-2 small fw-bold">Chưa có mã: <span class="text-danger">${POS_esc(originalQ)}</span></div><button type="button" class="btn warning-btn btn-sm w-100 fw-bold shadow-sm touch-btn admin-only" onclick="POS_xuLyMaVach('${POS_esc(originalQ).replace(/'/g, "\'")}')"><i class="bi bi-plus-circle"></i> TẠO MẶT HÀNG MỚI</button></div>`; box.style.display = 'block'; return; } box.innerHTML = matches.map((p,i) => `<div class="product-option" onclick="POS_chonGoiY(${i}, event)"><div><div class="name">${POS_esc(p.tenSP)}</div><div class="meta">Mã: ${POS_esc(p.maSP)} • Tồn: ${POS_num(p.tonKho)}</div></div><div class="price">${POS_money(p.giaBan)} đ</div></div>`).join(''); box.style.display = 'block'; }
 function POS_hideSuggestions() { var box = document.getElementById('productSuggestions'); if(box){ box.style.display = 'none'; box.innerHTML = ''; } }
 function POS_chonGoiY(index, event) { event.preventDefault(); POS_hideSuggestions(); var q = document.getElementById('maVachInput').value.trim().toLowerCase(); var matches = POS_products.filter(p => String(p.tenSP || '').toLowerCase().includes(q) || String(p.maSP || '').toLowerCase().includes(q)); if(matches[index]) { if (POS_isPriceCheckMode) POS_showPriceModal(matches[index]); else POS_addProduct(matches[index]); } document.getElementById('maVachInput').value = ''; if(!POS_isPriceCheckMode) POS_focus(); }
 
@@ -992,7 +1142,7 @@ function POS_renderKhachSuggestions(q) {
   if (!kw) { box.style.display = 'none'; box.innerHTML = ''; return; }
   const matches = (POS_debtData || []).filter(k => String(k.ten || '').toLowerCase().includes(kw)).slice(0, 8);
   if (matches.length === 0) { box.style.display = 'none'; box.innerHTML = ''; return; }
-  box.innerHTML = matches.map(k => `<div class="product-option" onclick="POS_chonKhach('${POS_esc(k.ten).replace(/'/g, "\'")}')"><div><div class="name">${POS_esc(k.ten)}</div><div class="meta">${POS_esc(k.nhom || 'Khách hàng')}</div></div><div class="price" style="color:var(--myle-red)">${POS_money(k.duNo)} đ</div></div>`).join('');
+  box.innerHTML = matches.map(k => `<div class="product-option" data-ten="${POS_esc(k.ten)}" onclick="POS_chonKhach(this.dataset.ten)"><div><div class="name">${POS_esc(k.ten)}</div><div class="meta">${POS_esc(k.nhom || 'Khách hàng')}</div></div><div class="price" style="color:var(--myle-red)">${POS_money(k.duNo)} đ</div></div>`).join('');
   box.style.display = 'block';
 }
 function POS_chonKhach(ten) {
@@ -1021,8 +1171,8 @@ async function POS_xuLyMaVach(val) {
     } else {
       if(!POS_scanLocked) POS_beep();
       
-      if (POS_isPriceCheckMode) {
-        alert('Mã [' + v + '] chưa có trong dữ liệu!');
+      if (POS_isPriceCheckMode || !POS_laAdmin()) {
+        alert('Mã [' + v + '] chưa có trong dữ liệu!' + (POS_laAdmin() ? '' : ' Nhờ chủ quán tạo mã.'));
       } else {
         if (POS_isCamOn && !POS_camTarget) { 
           try { await POS_toggleCamera(); } catch(e) {} 
@@ -1197,6 +1347,7 @@ function POS_suaSL(index, value) {
 }
 
 function POS_suaGia(index, value) {
+  if (!POS_laAdmin()) { POS_capNhatUI(); return; }
   var item = POS_gioHang[index];
   var newPrice = Math.max(0, Math.round(POS_num(value)));
   if (item.donGiaGoc === undefined) item.donGiaGoc = item.donGia;
@@ -1223,6 +1374,7 @@ function POS_suaGia(index, value) {
 
 // Xử lý giảm giá trên 1 ĐƠN VỊ (% hoặc số tiền VNĐ/ĐV) -> sau đó nhân số lượng
 function POS_suaGiamGiaSP(index, mode, value) {
+  if (!POS_laAdmin()) return;
   var item = POS_gioHang[index];
   if (!item) return;
   var unitPrice = Math.max(0, POS_num(item.donGia));
@@ -1326,7 +1478,7 @@ function POS_capNhatUI() {
         </div>
       </td>
       <td><div class="input-group input-group-sm mx-auto"><button class="btn btn-outline-secondary fw-bold px-2 touch-btn" type="button" onclick="POS_suaSL(${idx}, ${item.soLuong - 1})">-</button><input type="number" min="0.01" step="0.01" value="${POS_num(item.soLuong)}" inputmode="decimal" class="form-control text-center fw-bold px-1 qty-input" onchange="POS_suaSL(${idx}, this.value)"><button class="btn btn-outline-secondary fw-bold px-2 touch-btn" type="button" onclick="POS_suaSL(${idx}, ${item.soLuong + 1})">+</button></div></td>
-      <td><input type="number" min="0" step="100" value="${POS_num(item.donGia)}" inputmode="numeric" class="form-control form-control-sm text-end fw-bold ${priceInputCls}" onchange="POS_suaGia(${idx}, this.value)"></td>
+      <td><input type="number" min="0" step="100" value="${POS_num(item.donGia)}" inputmode="numeric" ${POS_laAdmin() ? '' : 'readonly'} class="form-control form-control-sm text-end fw-bold ${priceInputCls}" onchange="POS_suaGia(${idx}, this.value)"></td>
       <td id="itemTotalCell_${idx}" class="text-danger fw-bold text-end money">${totalCellHtml}</td>
       <td class="text-center"><button class="btn btn-sm btn-outline-danger touch-btn" onclick="POS_xoaSP(${idx})"><i class="bi bi-x-lg"></i></button></td>
     </tr>`;
@@ -1337,11 +1489,12 @@ function POS_capNhatUI() {
 function POS_tinhGiamGia(mode) { var ptEl = document.getElementById('inputGiamGiaPT'), vndEl = document.getElementById('inputGiamGiaVND'); var pt = POS_num(ptEl.value), vnd = Math.floor(POS_num(vndEl.value)); if(POS_gioHang.length === 0){ ptEl.value=0; vndEl.value=0; POS_giamGia=0; POS_tongTienThanhToan=0; POS_renderTong(); return; } if(mode === 'PT'){ pt = Math.min(100, Math.max(0, pt)); vnd = Math.round(POS_tamTinh * pt / 100); vndEl.value = vnd; } else { vnd = Math.min(POS_tamTinh, Math.max(0, vnd)); pt = POS_tamTinh ? (vnd / POS_tamTinh * 100) : 0; ptEl.value = Number.isInteger(pt) ? pt : pt.toFixed(2); } POS_giamGia = vnd; POS_tongTienThanhToan = Math.max(0, POS_tamTinh - POS_giamGia); POS_renderTong(); }
 function POS_renderTong() { document.getElementById('txtTamTinh').textContent = POS_money(POS_tamTinh); document.getElementById('txtTongTien').textContent = POS_money(POS_tongTienThanhToan); document.getElementById('txtTienGiam').textContent = POS_money(POS_giamGia); document.getElementById('divHienThiGiamGia').style.display = POS_giamGia > 0 ? 'block' : 'none'; const mt = document.getElementById('mtTongTien'); if (mt) mt.textContent = POS_money(POS_tongTienThanhToan); }
 
-function POS_moFormSanPhamMo() { if(typeof bootstrap !== 'undefined') bootstrap.Modal.getOrCreateInstance(document.getElementById('modalSanPhamMo')).show(); }
+function POS_moFormSanPhamMo() { if (!POS_chiChu()) return; if(typeof bootstrap !== 'undefined') bootstrap.Modal.getOrCreateInstance(document.getElementById('modalSanPhamMo')).show(); }
 function POS_themSanPhamMo(event) { event.preventDefault(); var ten = document.getElementById('spm_ten').value.trim(), gia = Math.max(0, Math.floor(POS_num(document.getElementById('spm_gia').value))), sl = Math.max(0.01, parseFloat(POS_num(document.getElementById('spm_sl').value))); if(!ten) return; POS_gioHang.push({ maSP: 'SPM-' + Date.now(), tenSP: '[Tự do] ' + ten, donGia: gia, donGiaGoc: gia, donGiaSauGiam: gia, soLuong: sl, giamGiaPT: 0, giamGiaVND: 0, tienGiamDong: 0, thanhTien: Math.round(gia * sl) }); POS_capNhatUI(); POS_renderTabs(); if(typeof bootstrap !== 'undefined') bootstrap.Modal.getInstance(document.getElementById('modalSanPhamMo'))?.hide(); event.target.reset(); POS_focus(); }
 function POS_huyDon() {
   if (POS_gioHang.length === 0) return;
   if (!confirm('Xác nhận hủy đơn hiện tại?')) return;
+  if (navigator.onLine && SESSION_TOKEN) fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'ghiNhatKyClient', token: SESSION_TOKEN, payload: { hanhDong: 'HUY_DON_CO_HANG', doiTuong: 'Giỏ ' + (POS_activeCartIndex + 1), chiTiet: POS_gioHang.map(i => i.tenSP + ' x' + i.soLuong).join(', ') } }) }).catch(() => {});
   POS_vibrate([100, 50, 100]);
   POS_carts[POS_activeCartIndex] = [];
   POS_gioHang = POS_carts[POS_activeCartIndex];
@@ -1377,6 +1530,7 @@ function POS_showPriceModal(sp) {
 }
 
 function POS_moFormSuaSanPham() {
+  if (!POS_chiChu()) return;
   if(!POS_tempProduct) return;
   if(typeof bootstrap !== 'undefined') bootstrap.Modal.getInstance(document.getElementById('modalTraGia'))?.hide();
   
@@ -1423,7 +1577,7 @@ function POS_tinhPhiDichVu() { const goc = parseFloat(POS_num(document.getElemen
 function POS_themDichVuTien() { const goc = parseFloat(POS_num(document.getElementById('dv_tienGoc').value)); if (goc <= 0) return; const loai = document.querySelector('input[name="loaiDV"]:checked').value; const thongTin = document.getElementById('dv_thongTin').value.trim() || 'Không có ghi chú'; let phi = 0; if (goc <= 50000) phi = 3000; else if (goc < 500000) phi = 5000; else if (goc <= 1000000) phi = 10000; else if (goc <= 5000000) phi = 15000; else if (goc < 10000000) phi = 20000; else phi = Math.round(goc * 0.002); POS_dvCart.push({ loai, goc, phi, thongTin }); document.getElementById('dv_tienGoc').value = ''; document.getElementById('dv_thongTin').value = ''; POS_tinhPhiDichVu(); POS_renderDvCart(); document.getElementById('dv_tienGoc').focus(); }
 function POS_xoaDichVuTien(idx) { POS_dvCart.splice(idx, 1); POS_renderDvCart(); }
 function POS_renderDvCart() { let html = ''; let tongThu = 0; let tongChi = 0; if (POS_dvCart.length === 0) { html = '<div class="text-center text-muted small py-3">Chưa có giao dịch nào</div>'; } else { POS_dvCart.forEach((item, idx) => { let thuc = item.loai === 'CHUYEN_KHOAN_HO' ? item.goc + item.phi : item.goc - item.phi; if (item.loai === 'CHUYEN_KHOAN_HO') tongThu += thuc; else tongChi += thuc; html += `<div class="d-flex justify-content-between align-items-center mb-2 p-2 border rounded touch-btn" style="background:rgba(255,255,255,0.7)"><div><div class="fw-bold text-dark">${item.loai === 'CHUYEN_KHOAN_HO' ? 'Chuyển đi' : 'Rút tiền'} - ${POS_money(item.goc)}đ</div><div class="small text-muted">Phí: ${POS_money(item.phi)}đ | Lời nhắn: ${POS_esc(item.thongTin)}</div></div><button class="btn btn-sm btn-outline-danger touch-btn" onclick="POS_xoaDichVuTien(${idx})"><i class="bi bi-x-lg"></i></button></div>`; }); } document.getElementById('dv_cart_body').innerHTML = html; document.getElementById('dv_tongThu').innerText = POS_money(tongThu) + ' đ'; document.getElementById('dv_tongChi').innerText = POS_money(tongChi) + ' đ'; }
-async function POS_chotDichVuTien() { const gocInput = parseFloat(POS_num(document.getElementById('dv_tienGoc').value)); if (gocInput > 0) POS_themDichVuTien(); if (POS_dvCart.length === 0) { alert('Vui lòng thêm ít nhất 1 giao dịch!'); return; } const btn = document.getElementById('btnChotDichVu'); btn.disabled = true; btn.innerHTML = 'ĐANG XỬ LÝ...'; const payload = { action: 'luuDichVuTien', token: SESSION_TOKEN, payload: POS_dvCart }; try { const res = await POS_fetchJson(API_URL, { method: 'POST', body: JSON.stringify(payload) }); let items = []; let totalThu = 0; let totalChi = 0; POS_dvCart.forEach((p, idx) => { let typeName = p.loai === 'CHUYEN_KHOAN_HO' ? 'CK: ' : 'RÚT: '; items.push({ name: typeName + p.thongTin, qty: 1, price: p.goc, total: p.goc }); if (p.phi > 0) items.push({ name: 'Phí GD ' + (idx+1), qty: 1, price: p.phi, total: p.phi }); if (p.loai === 'CHUYEN_KHOAN_HO') totalThu += (p.goc + p.phi); else totalChi += (p.goc - p.phi); }); const printPayload = { storeName: POS_CONFIG.STORE_NAME, address: POS_CONFIG.ADDRESS, phone: POS_CONFIG.PHONE, customerPhone: '', orderId: res.data.maGD, date: new Date().toLocaleString('vi-VN'), items: items, subtotal: 0, discount: 0, total: 0, qrData: '', footer: "------------------------\n" + (totalThu > 0 ? `TỔNG THU TIỀN MẶT: ${POS_money(totalThu)} d\n` : '') + (totalChi > 0 ? `TỔNG CHI TIỀN MẶT: ${POS_money(totalChi)} d\n` : '') + "------------------------\nCam on quy khach!" }; await POS_executePrint(printPayload); if(typeof bootstrap !== 'undefined') bootstrap.Modal.getInstance(document.getElementById('modalDichVuTien'))?.hide(); alert('Thành công! Đã gộp các giao dịch vào mã lô: ' + res.data.maGD); } catch (err) { alert('Lỗi: ' + err.message); } finally { btn.disabled = false; btn.innerHTML = 'CHỐT TỔNG & IN BILL'; } }
+async function POS_chotDichVuTien() { const gocInput = parseFloat(POS_num(document.getElementById('dv_tienGoc').value)); if (gocInput > 0) POS_themDichVuTien(); if (POS_dvCart.length === 0) { alert('Vui lòng thêm ít nhất 1 giao dịch!'); return; } const btn = document.getElementById('btnChotDichVu'); btn.disabled = true; btn.innerHTML = 'ĐANG XỬ LÝ...'; const payload = { action: 'luuDichVuTien', token: SESSION_TOKEN, clientRequestId: POS_reqId('dv', POS_dvCart), payload: POS_dvCart }; try { const res = await POS_fetchJson(API_URL, { method: 'POST', body: JSON.stringify(payload) }); POS_reqXong('dv'); let items = []; let totalThu = 0; let totalChi = 0; POS_dvCart.forEach((p, idx) => { let typeName = p.loai === 'CHUYEN_KHOAN_HO' ? 'CK: ' : 'RÚT: '; items.push({ name: typeName + p.thongTin, qty: 1, price: p.goc, total: p.goc }); if (p.phi > 0) items.push({ name: 'Phí GD ' + (idx+1), qty: 1, price: p.phi, total: p.phi }); if (p.loai === 'CHUYEN_KHOAN_HO') totalThu += (p.goc + p.phi); else totalChi += (p.goc - p.phi); }); const printPayload = { storeName: POS_CONFIG.STORE_NAME, address: POS_CONFIG.ADDRESS, phone: POS_CONFIG.PHONE, customerPhone: '', orderId: res.data.maGD, date: new Date().toLocaleString('vi-VN'), items: items, subtotal: 0, discount: 0, total: 0, qrData: '', footer: "------------------------\n" + (totalThu > 0 ? `TỔNG THU TIỀN MẶT: ${POS_money(totalThu)} d\n` : '') + (totalChi > 0 ? `TỔNG CHI TIỀN MẶT: ${POS_money(totalChi)} d\n` : '') + "------------------------\nCam on quy khach!" }; await POS_executePrint(printPayload); if(typeof bootstrap !== 'undefined') bootstrap.Modal.getInstance(document.getElementById('modalDichVuTien'))?.hide(); alert('Thành công! Đã gộp các giao dịch vào mã lô: ' + res.data.maGD); } catch (err) { alert('Lỗi: ' + err.message); } finally { btn.disabled = false; btn.innerHTML = 'CHỐT TỔNG & IN BILL'; } }
 
 // ============================================================
 // 9. THANH TOÁN & IN ẤN (REST API FETCH)
@@ -1443,41 +1597,37 @@ function POS_fallbackPrintBrowser(data) {
   iframe.style.display = 'none';
   document.body.appendChild(iframe);
   var itemsHtml = data.items.map(i => {
-    var hasDisc = POS_num(i.originalPrice) > POS_num(i.price);
-    var priceLine = hasDisc
-      ? `<div style="font-size:11px;color:#444;"><s>${POS_money(i.originalPrice)}</s> &rarr; <b>${POS_money(i.price)}</b> x ${i.qty}</div>`
-      : `<div style="font-size:11px;color:#444;">${POS_money(i.price)} x ${i.qty}</div>`;
-    return `<tr>
-      <td><div>${POS_esc(i.name)}</div>${priceLine}</td>
-      <td class="right" style="vertical-align:top;">${i.qty}</td>
-      <td class="right" style="vertical-align:top;font-weight:bold;">${POS_money(i.total)}</td>
-    </tr>`;
+    var goc = POS_num(i.listPrice), sau = POS_num(i.price);
+    var gia = goc > sau ? `<s>${POS_money(goc)}</s> &rarr; <b>${POS_money(sau)}đ</b>` : `${POS_money(sau)}đ`;
+    return `<div class="item"><div class="fw-bold">${POS_esc(i.fullName || i.name)}</div><div class="line"><span>&nbsp;&nbsp;${gia} x ${i.qty}</span><b>${POS_money(i.total)} đ</b></div></div>`;
   }).join('');
+  var tongGoc = data.items.reduce((s, i) => s + Math.round(POS_num(i.listPrice) * POS_num(i.qty)), 0);
+  var tietKiem = tongGoc - POS_num(data.total);
+  var chanTrang = String(data.footer).split('\n').filter(l => !/^(Tong gia goc|Tiet kiem):/.test(l)).join('\n');
 
-  var html = `<html><head><style>
-    body { font-family: monospace; font-size: 13px; width: 80mm; margin: 0; padding: 8px; color: #000; }
+  var html = `<html><head><meta charset="utf-8"><style>
+    @page { margin: 0; }
+    body { font-family: Arial, sans-serif; font-size: 12px; width: 72mm; margin: 0 auto; padding: 6px 0; color: #000; }
     .text-center { text-align: center; }
     .fw-bold { font-weight: bold; }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-    td, th { padding: 4px 0; border-bottom: 1px dashed #000; }
-    .right { text-align: right; }
+    .item { padding: 4px 0; }
+    .line { display: flex; justify-content: space-between; gap: 4px; }
+    hr { border: 0; border-top: 1px dashed #000; }
   </style></head><body>
     <div class="text-center fw-bold" style="font-size:15px;">${POS_esc(data.storeName)}</div>
     <div class="text-center">${POS_esc(data.address)}</div>
-    <div class="text-center">SDT: ${POS_esc(data.phone)}</div>
-    <hr style="border-top: 1px dashed #000;">
-    <div class="text-center fw-bold">HOA DON BAN HANG</div>
-    <div>HD: ${POS_esc(data.orderId)}</div>
-    <div>Ngay: ${POS_esc(data.date)}</div>
-    ${data.customerPhone ? `<div>Khach: ${POS_esc(data.customerPhone)}</div>` : ''}
-    <table>
-      <tr><th style="text-align:left;">Ten / Don gia</th><th class="right">SL</th><th class="right">T.Tien</th></tr>
-      ${itemsHtml}
-    </table>
-    <div class="right" style="margin-top:6px;">TAM TINH: ${POS_money(data.subtotal)} d</div>
-    ${POS_num(data.discount) > 0 ? `<div class="right">GIAM CHUNG: -${POS_money(data.discount)} d</div>` : ''}
-    <div class="right fw-bold" style="margin-top:6px; font-size: 16px;">TONG CONG: ${POS_money(data.total)} d</div>
-    <div style="white-space: pre-wrap; margin-top: 8px;">${POS_esc(data.footer)}</div>
+    <div class="text-center">SĐT: ${POS_esc(data.phone)}</div>
+    <hr>
+    <div class="text-center fw-bold">HÓA ĐƠN BÁN HÀNG</div>
+    <div>HĐ: ${POS_esc(data.orderId)}</div>
+    <div>Ngày: ${POS_esc(data.date)}</div>
+    ${data.customerPhone ? `<div>Khách: ${POS_esc(data.customerPhone)}</div>` : ''}
+    <hr>
+    ${itemsHtml}
+    <hr>
+    ${tietKiem > 0 ? `<div class="line"><span>Tổng giá gốc:</span><span>${POS_money(tongGoc)} đ</span></div><div class="line"><span>Tiết kiệm:</span><span>-${POS_money(tietKiem)} đ</span></div>` : ''}
+    <div class="line fw-bold" style="font-size:15px;"><span>TỔNG THANH TOÁN:</span><span>${POS_money(data.total)} đ</span></div>
+    <div style="white-space: pre-wrap; margin-top: 8px;">${POS_esc(chanTrang)}</div>
   </body></html>`;
   var doc = iframe.contentWindow.document;
   doc.open(); doc.write(html); doc.close();
@@ -1491,31 +1641,25 @@ function POS_buildReceiptPayload(maDH, snapshot, sdt, pt, khachDua, tienNo) {
   else if (pt === 'GHI_NO') { extraInfo = "Hinh thuc: GHI NO TOAN PHAN\n" + "Nguoi no: " + String(sdt || '') + "\n" + "Tong no:  " + POS_money(tienNo) + " d\n"; }
   else if (pt === 'TIEN_MAT_GHI_NO') { extraInfo = "Khach tra: " + POS_money(khachDua) + " d\n" + "Con no:    " + POS_money(tienNo) + " d\n" + "Nguoi no:  " + String(sdt || '') + "\n"; }
 
-  var tongGiamTungMon = 0;
+  var tongGoc = 0;
   var receiptItems = snapshot.map(i => {
-    var unitPrice = POS_num(i.donGia);
-    var unitDisc = POS_num(i.giamGiaVND);
-    var donGiaSauGiam = (i.donGiaSauGiam !== undefined) ? POS_num(i.donGiaSauGiam) : Math.max(0, unitPrice - unitDisc);
+    var goc = POS_num(i.donGia);
+    var sau = Math.max(0, goc - POS_num(i.giamGiaVND));
     var qty = POS_num(i.soLuong);
-    var giamDong = Math.round(unitDisc * qty);
-    tongGiamTungMon += giamDong;
-
-    var tenIn = String(i.tenSP);
-    if (unitDisc > 0) {
-      tenIn += ` [Goc ${POS_money(unitPrice)}d - Giam ${POS_money(unitDisc)}d/DV]`;
+    tongGoc += Math.round(goc * qty);
+    var ten = String(i.tenSP), ghiChu = '';
+    if (sau < goc) {
+      ghiChu = ` (gốc ${POS_money(goc)})`;
+      // App in cắt chữ bên phải: rút tên để giá gốc luôn hiện đủ
+      if (ten.length + ghiChu.length > 42) ten = ten.slice(0, 41 - ghiChu.length) + '…';
     }
-    return {
-      name: tenIn,
-      qty: qty,
-      price: donGiaSauGiam,
-      originalPrice: unitPrice,
-      unitDiscount: unitDisc,
-      total: POS_num(i.thanhTien)
-    };
+    // App in tự in "SL x price"; originalPrice = price để nó không tự chèn thêm dòng giảm giá
+    return { name: ten + ghiChu, fullName: String(i.tenSP), qty: qty, price: sau, originalPrice: sau, listPrice: goc, unitDiscount: 0, total: POS_num(i.thanhTien) };
   });
 
-  if (tongGiamTungMon > 0) {
-    extraInfo = "Tong chiet khau SP: -" + POS_money(tongGiamTungMon) + " d\n" + extraInfo;
+  var tietKiem = tongGoc - POS_tongTienThanhToan;
+  if (tietKiem > 0) {
+    extraInfo = "Tong gia goc: " + POS_money(tongGoc) + " d\n" + "Tiet kiem: -" + POS_money(tietKiem) + " d\n" + extraInfo;
   }
 
   return {
@@ -1535,7 +1679,14 @@ function POS_buildReceiptPayload(maDH, snapshot, sdt, pt, khachDua, tienNo) {
   };
 }
 
-async function POS_printAndroid(payloadObj) { var b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payloadObj)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); window.location.assign(POS_CONFIG.ANDROID_URI + '/?payload=' + encodeURIComponent(b64)); return { mode: 'ANDROID' }; }
+function POS_goiChoAndroid(p) {
+  const items = (p.items || []).map(i => ({ name: i.name, qty: i.qty, price: i.price, total: i.total }));
+  // App in chỉ in 160 ký tự đầu của chân bill: bỏ gạch ngang, bỏ dòng cuối nếu dài
+  const dong = String(p.footer || '').split('\n').map(x => x.replace(/\s+/g, ' ').trim()).filter(x => x && !/^-+$/.test(x));
+  while (dong.length > 1 && dong.join('\n').length > 160) dong.pop();
+  return { orderId: p.orderId, items: items, total: p.total, qrData: p.qrData, footer: dong.join('\n') };
+}
+async function POS_printAndroid(payloadFull) { var payloadObj = POS_goiChoAndroid(payloadFull); var b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payloadObj)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); window.location.assign(POS_CONFIG.ANDROID_URI + '/?payload=' + encodeURIComponent(b64)); return { mode: 'ANDROID' }; }
 async function POS_printPCLocal(payloadObj) { try { const res = await fetch(POS_CONFIG.PC_BRIDGE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payloadObj) }); if(res.ok) return { mode: 'PC_BRIDGE' }; else throw new Error('Bridge từ chối'); } catch(e) { console.warn('Browser Print dự phòng.'); POS_fallbackPrintBrowser(payloadObj); return { mode: 'BROWSER_FALLBACK' }; } }
 async function POS_executePrint(payloadObj) { POS_lastReceiptPayload = payloadObj; if (/Android/i.test(navigator.userAgent)) return POS_printAndroid(payloadObj); else return POS_printPCLocal(payloadObj); }
 function POS_inLaiHoaDonQuay() { if (!POS_lastReceiptPayload) { alert('Chưa có hóa đơn nào được chốt trong phiên này!'); return; } POS_executePrint(POS_lastReceiptPayload); }
@@ -1598,7 +1749,7 @@ async function POS_chotDonHang(coInBill) {
     POS_focus();
     if (msg) alert(msg);
   }
-  var actionPayload = { action: 'luuDonHang', clientOrderId: POS_currentOrderId, token: SESSION_TOKEN, gioHang: snapshot, tongTien: total, sdtKhach: thongTinKhach_Luu, phuongThuc: pt, khachDua: khachDua, tienNo: tienNo };
+  var actionPayload = { action: 'luuDonHang', clientOrderId: POS_currentOrderId, token: SESSION_TOKEN, gioHang: snapshot, tongTien: total, sdtKhach: thongTinKhach_Luu, phuongThuc: pt, khachDua: khachDua, tienNo: tienNo, thoiGianBan: Date.now() };
   if (!navigator.onLine) {
     const offId = 'OFF-' + Date.now() + '-' + Math.random().toString(36).slice(2,7);
     await localDb.saveOfflineOrder({ id: offId, payload: actionPayload });
@@ -1624,6 +1775,21 @@ async function POS_chotDonHang(coInBill) {
       if (btnIn) { btnIn.disabled = false; btnIn.innerHTML = 'CHỐT & IN ↵'; }
       if (btnKhongIn) btnKhongIn.disabled = false;
       bootstrap.Modal.getInstance(document.getElementById('modalThanhToan'))?.hide();
+      return;
+    }
+    if (/GIA_SAI/.test(err.message)) {
+      await POS_loadProducts();
+      POS_gioHang.forEach(it => {
+        const sp = POS_products.find(p => String(p.maSP) === String(it.maSP));
+        const dv = sp && (sp.donViQuyDoi || []).find(u => u.tenDonVi === it.tenDonVi);
+        if (dv && !it.giaDaSua) { it.donGia = it.donGiaGoc = POS_num(dv.giaBan); }
+      });
+      POS_capNhatUI();
+      POS_printing = false; POS_currentOrderId = null;
+      if (btnIn) { btnIn.disabled = false; btnIn.innerHTML = 'CHỐT & IN ↵'; }
+      if (btnKhongIn) btnKhongIn.disabled = false;
+      bootstrap.Modal.getInstance(document.getElementById('modalThanhToan'))?.hide();
+      alert(err.message.replace('GIA_SAI: ', '') + '\n\nĐã tải lại giá. Vui lòng kiểm tra đơn rồi thanh toán lại.');
       return;
     }
     if (!navigator.onLine || /Failed to fetch|NetworkError|Load failed|network/i.test(String(err.message || err))) {
