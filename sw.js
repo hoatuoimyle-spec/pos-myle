@@ -1,4 +1,5 @@
-const CACHE_NAME = 'myle-pos-cache-v20'; // Đã tăng phiên bản để ép trình duyệt cập nhật
+// Đợt 4: MỖI LẦN CẬP NHẬT GÌ ĐÓ HÃY TĂNG SỐ PHIÊN BẢN (v20 -> v21) để ép trình duyệt nạp bản mới
+const CACHE_NAME = 'myle-pos-cache-v22';
 const API_URL = "https://script.google.com/macros/s/AKfycbxz7SzvgAEcbWjl2qng1VlP9xG29VDyJmLCtOXzUHKs9zpqbH490G98kkBg2LdPhQv1Ug/exec";
 
 // Cài đặt Service Worker
@@ -17,9 +18,12 @@ self.addEventListener('activate', event => {
   );
 });
 
-// Cache tài nguyên cơ bản (Bỏ qua API)
+// Cache tài nguyên cơ bản (Đợt 4: TUYỆT ĐỐI KHÔNG lưu đệm lời gọi API — mọi request
+// không phải GET, mọi URL Apps Script và bridge in máy tính đều đi thẳng ra mạng)
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET' || event.request.url.includes('script.google.com')) return;
+  const url = event.request.url || '';
+  if (event.request.method !== 'GET') return;
+  if (url.includes('script.google.com') || url.includes('127.0.0.1') || url.includes('localhost')) return;
   event.respondWith(
     caches.match(event.request).then(response => {
       return response || fetch(event.request).then(fetchRes => {
