@@ -1,5 +1,5 @@
 // Đợt 4: MỖI LẦN CẬP NHẬT GÌ ĐÓ HÃY TĂNG SỐ PHIÊN BẢN (v20 -> v21) để ép trình duyệt nạp bản mới
-const CACHE_NAME = 'myle-pos-cache-v22';
+const CACHE_NAME = 'myle-pos-cache-v23';
 const API_URL = "https://script.google.com/macros/s/AKfycbxz7SzvgAEcbWjl2qng1VlP9xG29VDyJmLCtOXzUHKs9zpqbH490G98kkBg2LdPhQv1Ug/exec";
 
 // Cài đặt Service Worker
