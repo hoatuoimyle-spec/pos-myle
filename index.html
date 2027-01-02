@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>POS Tạp Hóa Mỹ Lệ</title>
+  <title>Trái Dừa Điếc Cư Tê</title>
   
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#e0e7ff">
@@ -283,7 +283,38 @@
     body { overscroll-behavior-y: contain; }
     .scan-input, .cart-table { touch-action: pan-y; }
     input:focus, textarea:focus { scroll-margin-bottom: 240px; }
-  </style>
+  
+    /* ===== UX v2 (02/01/2027) ===== */
+    .pos-header{border-top-width:3px}
+    .hdr-body{padding:6px 10px!important}
+    .hdr-row1{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .hdr-status{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+    .hdr-status .bridge-status{font-size:10px;padding:3px 8px;margin:0;line-height:1.2}
+    .hdr-status .offline-badge{font-size:11px;padding:3px 8px}
+    .brand-mark{width:30px;height:30px;font-size:14px;border-radius:9px}
+    .brand-title .brand-main{font-size:.95rem;line-height:1.1}.brand-title .brand-sub{font-size:.58rem;margin-top:0}
+    .hdr-nav{display:flex;gap:6px;margin-top:6px}
+    .hbtn{flex:1 1 auto;min-width:0;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:5px;height:34px;padding:0 6px;border-radius:9px;border:1px solid rgba(0,0,0,.09);background:rgba(255,255,255,.75);color:var(--myle-ink);font-weight:800;font-size:12px;white-space:nowrap;line-height:1}
+    .hbtn i{font-size:14px}@media(max-width:400px){.hbtn{gap:3px;padding:0 4px;font-size:11.5px}.hbtn i{font-size:12px}}.hbtn span{overflow:hidden;text-overflow:ellipsis}
+    .hbtn:active{background:rgba(79,124,255,.15)}
+    body:not(.role-admin) .hdr-nav .hbtn.admin-only{display:none!important}
+    @media(min-width:992px){.hdr-nav{justify-content:flex-end}.hbtn{flex:0 0 auto;padding:0 14px;font-size:13px;height:36px}}
+    .kb-hint{font-weight:600;opacity:.6;text-transform:none;letter-spacing:0}
+    .scan-input{height:46px}
+    .btn-pricecheck{min-height:38px!important;font-size:.85rem!important;padding:4px!important}
+    .btn-huy{white-space:nowrap;font-size:12px;padding:4px 8px}
+    .more-tools{order:3}
+    .more-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+    .more-grid .tool-btn{min-height:46px;font-size:.85rem}
+    @media(min-width:992px){.more-grid{grid-template-columns:repeat(4,1fr)}}
+    .profit-line{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;color:#0f7a4a;background:rgba(16,185,129,.1);border-radius:8px;padding:5px 8px}
+    .profit-line.loss{color:#b91c1c;background:rgba(239,68,68,.12)}
+    .profit-line small{font-weight:700;opacity:.85}
+    .profit-note{font-size:11px;color:#92400e}
+    .mt-count{font-weight:700;color:var(--myle-cobalt);letter-spacing:0}
+    .mt-profit{font-size:11px;font-weight:800;color:#0f7a4a;line-height:1.2}.mt-profit.loss{color:#b91c1c}
+    @media(max-width:991px){.cart-card .panel-head{gap:6px}.control-panel .card-body{padding:10px 12px}body{padding-bottom:110px}}
+</style>
 </head>
 <body>
 
@@ -309,23 +340,25 @@
 </div>
 
 <main class="container-fluid py-3 pos-shell">
-  <header class="card pos-card pos-header mb-3">
-    <div class="card-body py-2">
-      <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
+  <header class="card pos-card pos-header mb-2">
+    <div class="card-body hdr-body">
+      <div class="hdr-row1">
         <div class="brand-lockup">
           <div class="brand-mark">✦</div>
           <div class="brand-title"><div class="brand-main">TẠP HÓA MỸ LỆ</div><div class="brand-sub">LONG PHÚ · CẦN THƠ</div></div>
         </div>
-        <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end">
-          <button id="offlineBadge" class="btn btn-sm offline-badge fw-bold shadow-sm touch-btn" style="display:none" onclick="POS_syncOfflineOrders()" aria-label="Đồng bộ dữ liệu ngoại tuyến"><i class="bi bi-cloud-arrow-up-fill"></i> ĐỒNG BỘ (<span id="offlineCount">0</span>)</button>
-          <button type="button" class="btn btn-sm secondary-btn touch-btn admin-only" onclick="POS_switchView('dash')"><i class="bi bi-bar-chart-fill"></i> TỔNG QUAN</button>
-          <button type="button" class="btn btn-sm secondary-btn touch-btn admin-only" onclick="POS_switchView('hist')"><i class="bi bi-receipt"></i> ĐƠN &amp; BÁO CÁO</button>
-          <button type="button" class="btn btn-sm secondary-btn touch-btn" onclick="POS_moCaModal()"><i class="bi bi-cash-stack"></i> CA</button>
-          <button type="button" class="btn btn-sm secondary-btn touch-btn" onclick="POS_khoaMay()"><i class="bi bi-lock-fill"></i> <span id="roleLabel">KHÓA</span></button>
+        <div class="hdr-status">
+          <button id="offlineBadge" class="btn btn-sm offline-badge fw-bold shadow-sm" style="display:none" onclick="POS_syncOfflineOrders()" aria-label="Đồng bộ dữ liệu ngoại tuyến"><i class="bi bi-cloud-arrow-up-fill"></i> ĐỒNG BỘ (<span id="offlineCount">0</span>)</button>
           <div id="bridgeStatus" class="bridge-status"><i class="bi bi-arrow-repeat"></i> Bridge...</div>
           <div id="networkStatus" class="bridge-status status-pc-offline" style="display:none;"><i class="bi bi-wifi-off"></i> Offline</div>
         </div>
       </div>
+      <nav class="hdr-nav" aria-label="Menu chính">
+        <button type="button" class="hbtn admin-only" onclick="POS_switchView('dash')"><i class="bi bi-bar-chart-fill"></i><span>Tổng quan</span></button>
+        <button type="button" class="hbtn admin-only" onclick="POS_switchView('hist')"><i class="bi bi-receipt"></i><span>Đơn · BC</span></button>
+        <button type="button" class="hbtn" onclick="POS_moCaModal()"><i class="bi bi-cash-stack"></i><span>Ca</span></button>
+        <button type="button" class="hbtn" onclick="POS_khoaMay()"><i class="bi bi-lock-fill"></i><span id="roleLabel">KHÓA</span></button>
+      </nav>
     </div>
   </header>
   
@@ -335,39 +368,19 @@
       <div class="card pos-card h-100">
         <div class="card-body">
           
-          <label for="maVachInput" class="section-kicker mb-2 d-block"><i class="bi bi-upc-scan"></i> QUÉT SẢN PHẨM</label>
+          <label for="maVachInput" class="section-kicker mb-1 d-block"><i class="bi bi-upc-scan"></i> QUÉT / TÌM SẢN PHẨM <span class="kb-hint">· chạm ô để gõ</span></label>
           <div class="search-wrap">
             <div class="d-flex">
-              <input type="text" id="maVachInput" class="form-control scan-input" placeholder="Quét hoặc gõ tên..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-autocomplete="list" aria-controls="productSuggestions">
+              <input type="text" id="maVachInput" class="form-control scan-input" inputmode="none" enterkeyhint="search" placeholder="Quét hoặc gõ tên..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-autocomplete="list" aria-controls="productSuggestions">
               <button class="btn scan-action touch-btn text-nowrap" id="btnToggleCamera" type="button" onclick="POS_toggleCamera()" aria-label="Mở Camera"><i class="bi bi-camera-video-fill"></i> CAM</button>
             </div>
             <div id="productSuggestions" role="listbox"></div>
           </div>
 
           <!-- TRA GIÁ -->
-          <button type="button" class="btn tool-btn touch-btn w-100 mt-2" id="btnTraGia" onclick="POS_togglePriceCheck()">
+          <button type="button" class="btn tool-btn touch-btn w-100 mt-2 btn-pricecheck" id="btnTraGia" onclick="POS_togglePriceCheck()">
             <i class="bi bi-search"></i> TRA GIÁ SẢN PHẨM
           </button>
-          
-          <div class="d-flex gap-2 mt-2">
-            <button type="button" class="btn tool-btn touch-btn w-50 admin-only" onclick="POS_moFormSanPhamMo()"><i class="bi bi-plus-circle"></i> HÀNG TỰ DO</button>
-            <button type="button" class="btn tool-btn touch-btn w-50" style="color: var(--myle-cobalt)!important;" onclick="POS_moDichVuTien()"><i class="bi bi-bank"></i> DỊCH VỤ TIỀN</button>
-          </div>
-          
-          <div class="d-flex gap-2 mt-2">
-            <button type="button" class="btn tool-btn touch-btn w-50" onclick="POS_inLaiHoaDonQuay()"><i class="bi bi-printer"></i> IN LẠI</button>
-            <button type="button" class="btn tool-btn touch-btn w-50" style="color: var(--myle-orange)!important;" onclick="POS_switchView('debt')"><i class="bi bi-journal-check"></i> CÔNG NỢ</button>
-          </div>
-
-          <div class="mt-3 p-3 rounded" style="background: rgba(255,255,255,0.4); border: 1px solid rgba(255,255,255,0.6);">
-             <label class="fw-bold mb-1" style="font-size: 0.85rem; color:var(--myle-ink)"><i class="bi bi-person-badge"></i> Khách hàng (Tích điểm / Ghi nợ)</label>
-             <div class="search-wrap">
-               <input type="text" id="sdtKhachInput" class="form-control client-input" placeholder="Nhập Tên hoặc SĐT..." autocomplete="off" autocapitalize="words">
-               <div id="khachSuggestions"></div>
-             </div>
-          </div>
-
-          <button type="button" class="btn danger-btn touch-btn w-100 mt-2" onclick="POS_huyDon()"><i class="bi bi-trash3"></i> HỦY ĐƠN</button>
         </div>
       </div>
     </aside>
@@ -377,9 +390,12 @@
         <div class="card-body">
           <div class="panel-head mb-2">
             <h5 class="fw-bold m-0" style="color:var(--myle-ink)">ĐƠN HÀNG</h5>
-            <button type="button" id="btnToggleItemDiscount" class="btn item-discount-toggle-btn admin-only" onclick="POS_toggleItemDiscountMode()">
-              <i class="bi bi-percent"></i> Giảm giá / ĐV
-            </button>
+            <div class="d-flex gap-2 align-items-center">
+              <button type="button" id="btnToggleItemDiscount" class="btn item-discount-toggle-btn admin-only" onclick="POS_toggleItemDiscountMode()">
+                <i class="bi bi-percent"></i> Giảm giá / ĐV
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-danger fw-bold btn-huy" onclick="POS_huyDon()" aria-label="Hủy đơn"><i class="bi bi-trash3"></i> Hủy đơn</button>
+            </div>
           </div>
           <div id="cartTabs" class="d-flex gap-2 mb-3 pb-2 cart-tabs" style="border-bottom:1px solid rgba(255,255,255,0.6)"></div>
           <div class="table-responsive" style="max-height:58vh;overflow-y:auto">
@@ -404,6 +420,8 @@
               <div class="col-md-6">
                 <div class="h-100 d-flex flex-column gap-2">
                   <div class="d-flex justify-content-between fw-bold text-muted"><span>TẠM TÍNH</span><span><span id="txtTamTinh">0</span> đ</span></div>
+                  <div id="divLai" class="profit-line admin-only" style="display:none"><span>LÃI DỰ TÍNH</span><span><b id="txtLai">0</b> đ <small id="txtLaiPct"></small></span></div>
+                  <div id="txtLaiGhiChu" class="profit-note admin-only" style="display:none"></div>
                   <div id="divHienThiGiamGia" class="d-flex justify-content-between text-danger fw-bold" style="display:none"><span>GIẢM GIÁ CHUNG</span><span>-<span id="txtTienGiam">0</span> đ</span></div>
                   <div class="total-box mt-auto"><div class="label">KHÁCH CẦN TRẢ</div><div class="value money"><span id="txtTongTien">0</span> đ</div></div>
                 </div>
@@ -411,6 +429,26 @@
             </div>
           </div>
           <div id="mobile-button-container" class="mt-3"></div>
+        </div>
+      </div>
+
+    <div class="col-12 more-tools">
+      <div class="card pos-card">
+        <div class="card-body">
+          <div class="section-kicker mb-2"><i class="bi bi-three-dots"></i> CÔNG CỤ KHÁC</div>
+          <div class="more-grid">
+            <button type="button" class="btn tool-btn admin-only" onclick="POS_moFormSanPhamMo()"><i class="bi bi-plus-circle"></i> HÀNG TỰ DO</button>
+            <button type="button" class="btn tool-btn" style="color: var(--myle-cobalt)!important;" onclick="POS_moDichVuTien()"><i class="bi bi-bank"></i> DỊCH VỤ TIỀN</button>
+            <button type="button" class="btn tool-btn" onclick="POS_inLaiHoaDonQuay()"><i class="bi bi-printer"></i> IN LẠI</button>
+            <button type="button" class="btn tool-btn" style="color: var(--myle-orange)!important;" onclick="POS_switchView('debt')"><i class="bi bi-journal-check"></i> CÔNG NỢ</button>
+          </div>
+          <div class="mt-3 p-3 rounded" id="khachBox" style="background: rgba(255,255,255,0.4); border: 1px solid rgba(255,255,255,0.6);">
+             <label class="fw-bold mb-1" style="font-size: 0.85rem; color:var(--myle-ink)"><i class="bi bi-person-badge"></i> Khách hàng (Tích điểm / Ghi nợ)</label>
+             <div class="search-wrap">
+               <input type="text" id="sdtKhachInput" class="form-control client-input" placeholder="Nhập Tên hoặc SĐT..." autocomplete="off" autocapitalize="words">
+               <div id="khachSuggestions"></div>
+             </div>
+          </div>
         </div>
       </div>
     </div>
@@ -511,8 +549,9 @@
   
   <div class="sticky-checkout-bar d-lg-none" id="mobile-checkout-bar">
     <div class="mini-total">
-      <div class="label">KHÁCH CẦN TRẢ</div>
+      <div class="label">KHÁCH CẦN TRẢ <span id="mtCount" class="mt-count"></span></div>
       <div class="value money"><span id="mtTongTien">0</span> đ</div>
+      <div id="mtLai" class="mt-profit admin-only" style="display:none"></div>
     </div>
     <button type="button" class="btn tool-btn touch-btn" onclick="POS_inLaiHoaDonQuay()" aria-label="In lại hóa đơn"><i class="bi bi-printer"></i></button>
     <button type="button" class="btn primary-btn touch-btn px-4" onclick="POS_thanhToan()" aria-label="Thanh toán"><i class="bi bi-cash-coin"></i> TRẢ</button>
@@ -674,7 +713,7 @@
 <div class="modal fade" id="modalSanPhamMo" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header myle-modal-head cobalt"><h5 class="modal-title fw-bold"><i class="bi bi-box-seam"></i> THÊM HÀNG TỰ DO</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><form id="formSanPhamMo" onsubmit="POS_themSanPhamMo(event)"><div class="modal-body"><div class="mb-3"><label class="fw-bold">Tên mặt hàng / Dịch vụ</label><input id="spm_ten" class="form-control form-control-lg client-input" required></div><div class="row g-2"><div class="col-6"><label class="fw-bold">Đơn giá (VNĐ)</label><input id="spm_gia" type="number" class="form-control form-control-lg client-input" required min="0" step="1" inputmode="numeric"></div><div class="col-6"><label class="fw-bold">Số lượng</label><input id="spm_sl" type="number" class="form-control form-control-lg client-input text-center" required min="0.01" step="0.01" value="1" inputmode="decimal"></div></div></div><div class="modal-footer"><button type="button" class="btn secondary-btn touch-btn" data-bs-dismiss="modal">HỦY</button><button type="submit" class="btn primary-btn fw-bold touch-btn">THÊM VÀO GIỎ</button></div></form></div></div></div>
 
 <!-- MODAL THANH TOÁN -->
-<div class="modal fade" id="modalThanhToan" tabindex="-1" data-bs-backdrop="static"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header myle-modal-head lime"><h5 class="modal-title fw-bold"><i class="bi bi-receipt"></i> XÁC NHẬN THANH TOÁN</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body py-4"><div class="payment-total text-center mb-4"><div class="amount" id="tt_tongTien">0 đ</div><div class="small" style="color:rgba(255,255,255,0.7)">Tạm tính: <b id="tt_tamTinh">0</b> đ <span id="tt_giamWrap" style="display:none"> · Giảm chung: <b><span id="tt_giam">0</span></b> đ</span></div></div><div class="mb-3"><label class="fw-bold mb-2">Phương thức thanh toán</label><div class="d-flex gap-2"><input type="radio" class="btn-check" name="phuongThuc" id="pt_tienMat" value="TIEN_MAT" checked onchange="POS_togglePhuongThuc()"><label class="btn payment-method w-100 touch-btn" for="pt_tienMat"><i class="bi bi-cash"></i> TIỀN MẶT</label><input type="radio" class="btn-check" name="phuongThuc" id="pt_chuyenKhoan" value="CHUYEN_KHOAN" onchange="POS_togglePhuongThuc()"><label class="btn payment-method w-100 touch-btn" for="pt_chuyenKhoan"><i class="bi bi-qr-code-scan"></i> VIETQR</label><input type="radio" class="btn-check" name="phuongThuc" id="pt_ghiNo" value="GHI_NO" onchange="POS_togglePhuongThuc()"><label class="btn payment-method w-100 touch-btn" for="pt_ghiNo"><i class="bi bi-journal-text"></i> GHI NỢ</label></div></div><div id="vungTienMat" class="cash-box text-start mb-3 p-3"><label class="fw-bold mb-1">Tiền khách đưa (VNĐ)</label><input type="number" id="inputKhachDua" class="form-control form-control-lg fw-bold text-end fs-4 cash-input mb-2" min="0" oninput="POS_tinhTienThoi()" onfocus="this.select()"><div class="d-flex flex-wrap gap-2 justify-content-end mb-2"><button type="button" class="btn btn-sm tool-btn touch-btn flex-grow-1" onclick="POS_quickCash('ALL')">Vừa đủ</button><button type="button" class="btn btn-sm tool-btn touch-btn" onclick="POS_quickCash(50000)">50k</button><button type="button" class="btn btn-sm tool-btn touch-btn" onclick="POS_quickCash(100000)">100k</button><button type="button" class="btn btn-sm tool-btn touch-btn" onclick="POS_quickCash(200000)">200k</button><button type="button" class="btn btn-sm tool-btn touch-btn" onclick="POS_quickCash(500000)">500k</button></div><div class="d-flex justify-content-between mt-2 fs-5 border-top pt-2" style="border-color:rgba(0,0,0,0.1)!important"><span class="fw-bold">Tiền thối</span><span class="fw-bold" style="color:var(--myle-cobalt)" id="txtTienThoi">0 đ</span></div></div><div id="vungChuyenKhoan" class="p-2 bg-light rounded border d-inline-block" style="display:none!important; background:rgba(255,255,255,0.5)!important;"><img id="imgVietQR" src="" alt="VietQR" class="img-fluid rounded" style="width:220px;height:220px;object-fit:contain"></div></div><div class="modal-footer d-flex justify-content-between"><button type="button" class="btn secondary-btn touch-btn fw-bold" data-bs-dismiss="modal">QUAY LẠI (ESC)</button><div class="d-flex gap-2"><button type="button" class="btn warning-btn touch-btn" id="btnChotKhongIn" onclick="POS_chotDonHang(false)"><i class="bi bi-receipt-cutoff"></i> KHÔNG IN</button><button type="button" class="btn primary-btn px-4 fs-5 touch-btn" id="btnChotDon" onclick="POS_chotDonHang(true)">CHỐT & IN ↵</button></div></div></div></div></div>
+<div class="modal fade" id="modalThanhToan" tabindex="-1" data-bs-backdrop="static"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header myle-modal-head lime"><h5 class="modal-title fw-bold"><i class="bi bi-receipt"></i> XÁC NHẬN THANH TOÁN</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body py-4"><div class="payment-total text-center mb-4"><div class="amount" id="tt_tongTien">0 đ</div><div class="small" style="color:rgba(255,255,255,0.7)">Tạm tính: <b id="tt_tamTinh">0</b> đ <span id="tt_giamWrap" style="display:none"> · Giảm chung: <b><span id="tt_giam">0</span></b> đ</span></div></div><div class="mb-3"><label class="fw-bold mb-2">Phương thức thanh toán</label><div class="d-flex gap-2"><input type="radio" class="btn-check" name="phuongThuc" id="pt_tienMat" value="TIEN_MAT" checked onchange="POS_togglePhuongThuc()"><label class="btn payment-method w-100 touch-btn" for="pt_tienMat"><i class="bi bi-cash"></i> TIỀN MẶT</label><input type="radio" class="btn-check" name="phuongThuc" id="pt_chuyenKhoan" value="CHUYEN_KHOAN" onchange="POS_togglePhuongThuc()"><label class="btn payment-method w-100 touch-btn" for="pt_chuyenKhoan"><i class="bi bi-qr-code-scan"></i> VIETQR</label><input type="radio" class="btn-check" name="phuongThuc" id="pt_ghiNo" value="GHI_NO" onchange="POS_togglePhuongThuc()"><label class="btn payment-method w-100 touch-btn" for="pt_ghiNo"><i class="bi bi-journal-text"></i> GHI NỢ</label></div></div><div id="vungTienMat" class="cash-box text-start mb-3 p-3"><label class="fw-bold mb-1">Tiền khách đưa (VNĐ)</label><input type="number" id="inputKhachDua" inputmode="none" data-kb="numeric" class="form-control form-control-lg fw-bold text-end fs-4 cash-input mb-2" min="0" oninput="POS_tinhTienThoi()" onfocus="this.select()"><div class="d-flex flex-wrap gap-2 justify-content-end mb-2"><button type="button" class="btn btn-sm tool-btn touch-btn flex-grow-1" onclick="POS_quickCash('ALL')">Vừa đủ</button><button type="button" class="btn btn-sm tool-btn touch-btn" onclick="POS_quickCash(50000)">50k</button><button type="button" class="btn btn-sm tool-btn touch-btn" onclick="POS_quickCash(100000)">100k</button><button type="button" class="btn btn-sm tool-btn touch-btn" onclick="POS_quickCash(200000)">200k</button><button type="button" class="btn btn-sm tool-btn touch-btn" onclick="POS_quickCash(500000)">500k</button></div><div class="d-flex justify-content-between mt-2 fs-5 border-top pt-2" style="border-color:rgba(0,0,0,0.1)!important"><span class="fw-bold">Tiền thối</span><span class="fw-bold" style="color:var(--myle-cobalt)" id="txtTienThoi">0 đ</span></div></div><div id="vungChuyenKhoan" class="p-2 bg-light rounded border d-inline-block" style="display:none!important; background:rgba(255,255,255,0.5)!important;"><img id="imgVietQR" src="" alt="VietQR" class="img-fluid rounded" style="width:220px;height:220px;object-fit:contain"></div></div><div class="modal-footer d-flex justify-content-between"><button type="button" class="btn secondary-btn touch-btn fw-bold" data-bs-dismiss="modal">QUAY LẠI (ESC)</button><div class="d-flex gap-2"><button type="button" class="btn warning-btn touch-btn" id="btnChotKhongIn" onclick="POS_chotDonHang(false)"><i class="bi bi-receipt-cutoff"></i> KHÔNG IN</button><button type="button" class="btn primary-btn px-4 fs-5 touch-btn" id="btnChotDon" onclick="POS_chotDonHang(true)">CHỐT & IN ↵</button></div></div></div></div></div>
 
 <script>
 // ============================================================
@@ -2169,6 +2208,49 @@ window.addEventListener('load', async () => {
 })();
 
 document.addEventListener('focusin', (e) => { if (e.target.matches('input, textarea')) { setTimeout(() => { e.target.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 300); } });
+</script>
+
+<script>
+/* ===== UX v2: bàn phím ảo chỉ hiện khi chạm vào ô nhập ===== */
+function POS_lazyKb(el){
+  if(!el||el._lazyKb) return; el._lazyKb=true;
+  var real=el.getAttribute('data-kb')||'text';
+  el.setAttribute('inputmode','none');
+  el.addEventListener('pointerdown',function(){
+    if(el.getAttribute('inputmode')!=='none') return;
+    el.setAttribute('inputmode',real);
+    if(document.activeElement===el){ el._skipReset=true; el.blur(); el.focus(); el._skipReset=false; }
+  });
+  el.addEventListener('blur',function(){ if(!el._skipReset) el.setAttribute('inputmode','none'); });
+}
+document.addEventListener('DOMContentLoaded',function(){ POS_lazyKb(document.getElementById('maVachInput')); POS_lazyKb(document.getElementById('inputKhachDua')); });
+
+/* ===== UX v2: lãi dự tính (chỉ chủ/ADMIN thấy, vì chỉ ADMIN có giá vốn) ===== */
+function POS_tinhLai(){
+  var rev=0,cost=0,unk=0;
+  POS_gioHang.forEach(function(it){
+    var sp=POS_products.find(function(p){return String(p.maSP)===String(it.maSP)});
+    var von=sp?POS_num(sp.giaVon):0, he=POS_num(it.heSoQuyDoi)||1, tt=POS_num(it.thanhTien);
+    if(von>0){ rev+=tt; cost+=von*he*POS_num(it.soLuong); } else unk++;
+  });
+  var tam=POS_tamTinh||0, gg=POS_giamGia||0, ggK=tam>0?gg*(rev/tam):0;
+  var net=rev-ggK, lai=net-cost;
+  return {lai:Math.round(lai), pct:net>0?lai/net*100:0, unk:unk, coDuLieu:rev>0};
+}
+function POS_renderLai(){
+  var n=POS_gioHang.length, c=document.getElementById('mtCount'); if(c) c.textContent=n?('· '+n+' dòng'):'';
+  if(!POS_laAdmin()) return;
+  var box=document.getElementById('divLai'), note=document.getElementById('txtLaiGhiChu'), mt=document.getElementById('mtLai');
+  if(!n){ box.style.display='none'; note.style.display='none'; mt.style.display='none'; return; }
+  var r=POS_tinhLai(), loss=r.lai<0;
+  if(!r.coDuLieu){ box.style.display='none'; mt.style.display='none'; note.style.display='block'; note.textContent='Chưa có giá vốn để tính lãi (hàng tự do hoặc chưa nhập giá vốn).'; return; }
+  var txt=(loss?'-':'+')+POS_money(Math.abs(r.lai)), pct='('+r.pct.toFixed(r.pct>=10||r.pct<=-10?0:1)+'%)';
+  box.style.display='flex'; box.classList.toggle('loss',loss);
+  document.getElementById('txtLai').textContent=txt; document.getElementById('txtLaiPct').textContent=pct;
+  note.style.display=r.unk?'block':'none'; if(r.unk) note.textContent=r.unk+' món chưa có giá vốn nên không tính vào lãi.';
+  mt.style.display='block'; mt.classList.toggle('loss',loss); mt.textContent=(loss?'⚠ BÁN LỖ ':'Lãi ~ ')+txt+' đ '+pct;
+}
+(function(){ var _rt=POS_renderTong; POS_renderTong=function(){ _rt.apply(this,arguments); try{POS_renderLai();}catch(e){} }; })();
 </script>
 </body>
 </html>
